@@ -57,5 +57,40 @@ fn evaluate(p: Board, net: Network) -> i32 {
     let a = describe(p, p.turn, us, them)
     let b = describe(p, p.turn ^ 1, them, us)
     if net.active { return inference(net, a, b) }
-    prior(a) - prior(b)
+    if (p.side[0] & ~p.piece[KING]) == 0 || (p.side[1] & ~p.piece[KING]) == 0 { return 0 }
+    let lead = activity(a) - activity(b)
+    let score = lead + (prior(a) - prior(b)) / 3
+    if lead > 250 { score += pawn_net(p, p.turn, a.x[8]) }
+    if lead < -250 { score -= pawn_net(p, p.turn ^ 1, b.x[8]) }
+    score
+}
+
+// A pawn two ranks from our king can deliver mate by capturing a
+// checking sacrifice. A fixed pawn chain keeps that plan available.
+fn pawn_net(p: Board, side: u64, flights: i32) -> i32 {
+    let own = p.side[side]
+    let other = p.side[side ^ 1]
+    let us = own & p.piece[KING]
+    let them = other & p.piece[KING]
+    let pawns = p.piece[PAWN] & other
+    let front = if side == 0 { pawns >> 8 } else { pawns << 8 }
+    let fixed = front & own & p.piece[PAWN]
+    let targets = if side == 0 { fixed >> 8 } else { fixed << 8 }
+    let value = if fixed != 0 { 56i32 } else { 0i32 }
+    if (fixed & (FILE_A | FILE_H)) != 0 { value += 36 }
+    if (targets & us) != 0 {
+        value += 200 - 18 * flights
+        if flights <= 1 { value += 70 }
+        if (king(them) & pawn_hits(us, side)) != 0 { value += 150 }
+    } else if (targets & king(us)) != 0 {
+        value += 90
+    } else if (targets & king(king(us))) != 0 {
+        value += 40
+    }
+    value
+}
+
+fn activity(f: Features) -> i32 {
+    f.x[0] * 42 + f.x[1] * 125 + f.x[2] * 130 + f.x[3] * 196 + f.x[4] * 380
+    + f.x[5] * 4 + f.x[6] * 10 + f.x[7] * 18 + f.x[18] * 70
 }
