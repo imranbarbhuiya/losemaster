@@ -28,7 +28,25 @@ def forced_finish(board):
     return True
 
 
-def audit(path):
+def forced_line(board, opening_plies):
+    """Return the longest finish where the losing side had one move on each turn.
+
+    The caller has already verified the whole game. Do not count book moves
+    or assume that the winning side saw the entire sequence in advance.
+    """
+    if not board.is_checkmate():
+        return []
+    pos = board.copy()
+    while len(pos.move_stack) >= opening_plies + 2:
+        reply = pos.pop()
+        if pos.legal_moves.count() != 1:
+            pos.push(reply)
+            break
+        pos.pop()
+    return board.move_stack[len(pos.move_stack):]
+
+
+def audit(path, show_lines=False):
     stats = json.loads((path / "summary.json").read_text())
     args = stats["settings"]
     book = starting_positions(args)
@@ -61,6 +79,14 @@ def audit(path):
             if board.is_checkmate():
                 winner = h["White"] if board.turn else h["Black"]
                 pts = 2 if winner == "A" else 0
+                if show_lines:
+                    line = forced_line(board, len(opening.move_stack))
+                    for _ in line:
+                        board.pop()
+                    san = board.variation_san(line)
+                    print(f"{h['Round']} {winner} won with {len(line) // 2} forced replies. {san}")
+                    for move in line:
+                        board.push(move)
                 board.pop()
                 if forced_finish(board):
                     forced[winner] += 1
@@ -83,4 +109,6 @@ def audit(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
-    audit(parser.parse_args().path)
+    parser.add_argument("--lines", action="store_true", help="print finishes with only one legal reply per turn")
+    args = parser.parse_args()
+    audit(args.path, args.lines)

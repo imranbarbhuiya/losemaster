@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "a": "./lock.exe",
+    "a_option": [],
+    "b": "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 1000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "startpos": false,
+    "pairs": 128,
+    "skip": 0,
+    "seed": 181,
+    "out": "lock-bullet"
+  },
+  "wdl_a": [
+    5,
+    251,
+    0
+  ],
+  "reasons": {
+    "fifty_moves": 44,
+    "stalemate": 103,
+    "checkmate": 5,
+    "insufficient": 39,
+    "repetition": 65
+  },
+  "repetition_rate": 0.25390625,
+  "score_a": 0.509765625,
+  "ci95": [
+    0.5009547386886365,
+    0.5185765113113635
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.0625,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    123,
+    5,
+    0
+  ]
+}

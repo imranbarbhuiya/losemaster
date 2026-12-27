@@ -69,6 +69,19 @@ class Scoring(unittest.TestCase):
         ]:
             self.assertEqual(match.outcome(chess.Board(fen)), (match.DRAW, match.DRAW, reason))
 
+    def test_forced_line_stops_at_opening_or_choice(self):
+        b = chess.Board("8/8/4R2p/7P/5k1K/1Q3N1P/8/8 w - - 81 98")
+        moves = "Re3 Kf5 Qe6+ Kf4 Ng5 hxg5#".split()
+        for san in moves:
+            self.assertEqual(verify.forced_line(b, 0), [])
+            b.push_san(san)
+        self.assertTrue(b.is_checkmate())
+        self.assertEqual(verify.forced_line(b, 0), b.move_stack)
+        self.assertEqual(verify.forced_line(b, 1), b.move_stack[2:])
+        self.assertEqual(verify.forced_line(b, 6), [])
+        self.assertEqual(len(b.move_stack), 6)
+        self.assertEqual(verify.forced_line(position("f3 e5 g4 Qh4#"), 0), [])
+
     def test_actual_third_occurrence(self):
         board = position("Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1")
         self.assertTrue(board.can_claim_threefold_repetition())

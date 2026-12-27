@@ -31,6 +31,10 @@ We extended the run to all 128 openings by playing the [remaining 96 pairs](scou
 
 At [1,000 nodes per move](scout-bullet/), Scout won five games and drew 251 with the same 128 openings (50.98%, approximate 95% interval 50.10–51.86%, paired p = 0.0625). With only five informative pairs, the approximate interval is optimistic. We use the exact paired test to judge the result. Use `--pairs 128 --seed 181 --nodes 1000` with the same opponent settings.
 
+[Lock](lock-bullet/) also scored 5 wins, 251 draws and no losses under those conditions. It won on a different set of five openings. All five games ended with a sequence of at least eight consecutive turns on which Fairy-Stockfish had exactly one legal move. To see those sequences, run `python tools/verify.py results/lock-bullet --lines`.
+
+In game 66.1 the first such move came after **50.Rxe1**. White marched its pawn from a2 to a8 and promoted it while the black king shuttled between f5 and f6. The new queen sacrificed itself with **62.Qg6+**. Black’s only legal answer, **62...hxg6#**, checkmated White. The replay certifies all 13 compulsory replies. The engine chose the moves one at a time, with no claim that it foresaw the entire continuation on move 50.
+
 ### Independent opening test
 
 For the next comparison, fix the Lock build (`dd1e3a4`) against the same opponent with `--fresh --pairs 256 --seed 1906 --nodes 1000`. All 512 games count. Use the two-sided paired test at 5%. The 1,000-node limit was selected after seeing Scout’s results on the original suite. No game from that suite contributes to this test.
