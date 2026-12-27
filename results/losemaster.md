@@ -72,6 +72,7 @@ On the same 32 pairs at five milliseconds requested per move, Scout scored **3 w
 | [Guard vs Scout](guard-scout/games.pgn) | Guard | `f5df7bc` | 777 | 6–120–2 | 51.56% | 49.32–53.81% | 0.289 |
 | [Lock vs Scout](lock-scout/games.pgn) | `dd1e3a4` | `f5df7bc` | 777 | 10–118–0 | 53.91% | 51.30–56.51% | 0.00391 |
 | [Seal vs Lock](seal-lock/games.pgn) | Seal | `dd1e3a4` | 1393 | 4–122–2 | 50.78% | 48.81–52.75% | 0.6875 |
+| [Swap vs Lock](swap-lock/games.pgn) | Swap | `dd1e3a4` | 1393 | 5–120–3 | 50.78% | 48.51–53.06% | 0.7266 |
 
 The first change rewards development and mobility on squares that enemy pawns cannot attack. It orders captures by potential gain and avoids spending the full budget on low-value exchanges. It limits the separate short selfmate search to positions with at most 18 pieces. The match tests this package as a whole. Each of its seven wins occurred in a different opening pair. Every legal final reply delivered mate in each win.
 
@@ -82,6 +83,8 @@ Cage is `159a23f` plus the [experimental evaluation patch](lure-base/experiment.
 Lock built on Guard. It recognizes a second enemy pawn, a friendly knight or a friendly bishop as a potential pawn blocker. It reduces the value of extra material with a large lead against very few pieces. In search it demotes expensive captures on defended squares and lowers the priority of quiet moves that failed before a cutoff. This package beat Scout on nine opening pairs and tied the other 55. All ten wins ended with compulsory mate by an a- or h-pawn. The result measures the combined changes.
 
 [Seal](seal-lock/experiment.patch) valued edge pawns more highly and estimated which squares the king could escape to after the intended pawn capture. It also rewarded keeping other pieces from defending the sacrifice square. Its two extra wins were inconclusive. Apply this patch to `fe1ee98`, which implements the same occupied-file mask as `dd1e3a4` with shifts. All 256 possible masks agree.
+
+[Swap](swap-lock/experiment.patch) estimated capture sequences by finding the cheapest legal recapture on the target square, including newly exposed sliding pieces. It used the estimate to rank exchanges and skip some losing moves in selective search. Apply this patch independently to `fe1ee98`. The test did not establish a gain. Both experimental patches remain disabled.
 
 ## Conditions and reproduction
 
@@ -99,6 +102,7 @@ python tools/verify.py replay-lock-fresh --lines
 python tools/match.py --a ./guard.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-guard-scout
 python tools/match.py --a ./lock.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-lock-scout
 python tools/match.py --a ./seal.exe --b ./lock.exe --pairs 64 --seed 1393 --nodes 5000 --out replay-seal-lock
+python tools/match.py --a ./swap.exe --b ./lock.exe --pairs 64 --seed 1393 --nodes 5000 --out replay-swap-lock
 ```
 
 Scores count wins plus half the draws, divided by games. Intervals use the [paired method](README.md#match-protocol) over opening pairs. The two-sided randomization test independently swaps A and B within each pair. Development matches are exploratory, with no adjustment for multiple trials. The independent opening test used a single prespecified comparison. Shared openings across matches mean their game counts cannot be pooled as independent evidence.

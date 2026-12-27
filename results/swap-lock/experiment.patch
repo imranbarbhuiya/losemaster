@@ -1,0 +1,68 @@
+--- a/engine/search.blood
++++ b/engine/search.blood
+@@ -105,4 +105,37 @@
+ }
+
++// Estimate an exchange by letting the least valuable legal piece
++// recapture at each step. Either side can decline a losing recapture.
++// Recomputing the attackers exposes x-rays and rejects pinned captures.
++fn take_back(p: Board, square: u64, taken: u64, depth: u64) -> i32 {
++    if taken == KING || depth == 0 { return 0 }
++    let target = bit(square)
++    let empty = ~(p.side[0] | p.side[1])
++    let own = p.side[p.turn]
++    let diag = diagonal(target, empty)
++    let ortho = straight(target, empty)
++    for k in PAWN..=KING {
++        let mask = match k {
++            1 => pawn_hits(target, p.turn ^ 1),
++            2 => knight(target),
++            3 => diag,
++            4 => ortho,
++            5 => diag | ortho,
++            _ => king(target),
++        }
++        let attackers = mask & p.piece[k] & own
++        while attackers != 0 {
++            let promo = if k == PAWN && (target & BACK) != 0 { QUEEN } else { 0u64 }
++            let m = pop(mut attackers) | (square << 6) | (k << 12) | (promo << 15) | (taken << 18)
++            let q = play(p, m)
++            if checked(q, p.turn) { continue }
++            let next = if promo != 0 { promo } else { k }
++            let gain = worth(taken) + worth(next) - worth(k)
++            return std.num.max(0i32, gain - take_back(q, square, next, depth - 1))
++        }
++    }
++    0
++}
++
+ fn relative(score: i32, ply: i32) -> i32 {
+     if score > WIN - 500 { return score + ply }
+@@ -160,6 +193,6 @@
+             if promotion(m) == 0 && !checked(q, q.turn) {
+                 if value + worth(victim(m)) + 155 < lower { continue }
+-                if mover(m) != KING && worth(mover(m)) > worth(victim(m)) + 100
+-                    && attacked(q, bit(dst(m)), q.turn) { continue }
++                if worth(mover(m)) > worth(victim(m)) + 50
++                    && take_back(q, dst(m), mover(m), 6) > worth(victim(m)) + 50 { continue }
+             }
+             // Captures and promotions reset the reversible history.
+@@ -230,7 +263,8 @@
+                 }
+             }
+-            if victim(m) != 0 && worth(mover(m)) > worth(victim(m)) + 150
+-                && mover(m) != KING && attacked(p, bit(dst(m)), p.turn ^ 1) {
+-                order[i] -= 550000
++            if victim(m) != 0 && promotion(m) == 0 {
++                let swing = worth(victim(m)) - take_back(play(p, m), dst(m), mover(m), 6)
++                order[i] += swing * 32
++                if swing < -60 { order[i] -= 550000 }
+                 continue
+             }
+@@ -261,4 +295,6 @@
+             && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) {
+             if tried >= (3 + d * d).to_u64() { continue }
++            if tried >= 2 && d <= 2 && mover(m) != KING
++                && take_back(q, dst(m), mover(m), 4) > 105 * d { continue }
+             if d <= 2 && best + d * 140 <= alpha && tried >= 3 { continue }
+         }
