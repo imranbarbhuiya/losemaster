@@ -142,6 +142,19 @@ class Search(unittest.IsolatedAsyncioTestCase):
         lines = await self.until("positions", timeout=15)
         self.assertEqual(lines, [f"positions {sum(counts)}"])
 
+    async def test_quiet_selfmate_from_match(self):
+        # Round 7.1 of the pawn match. Black cannot move the king after Ng3.
+        board = chess.Board("8/8/4P3/P7/4Q2p/2B2P1P/7K/5kNR w - - 1 61")
+        self.assertEqual(forced_selfmates(board), {})
+        for distance, move, reply in [(2, "Ne2+", "Kf2"), (1, "Ng3", "hxg3#")]:
+            key, info = await self.go(board, "nodes 5000")
+            self.assertEqual(key, board.parse_san(move).uci())
+            self.assertIn(f"score mate {distance} ", info[-1])
+            board.push_uci(key)
+            self.assertEqual(list(board.legal_moves), [board.parse_san(reply)])
+            board.push_san(reply)
+        self.assertTrue(board.is_checkmate())
+
     async def test_avoid_giving_mate(self):
         board = chess.Board("7k/8/5KQ1/8/8/8/8/8 w - - 0 1")
         for side in (board, board.mirror()):

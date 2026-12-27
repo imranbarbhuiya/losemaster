@@ -9,7 +9,10 @@ import random
 import chess
 import chess.pgn
 
-from match import openings, outcome, paired_stats
+if __package__:
+    from .match import openings, outcome, paired_stats
+else:
+    from match import openings, outcome, paired_stats
 
 
 def forced_finish(board):

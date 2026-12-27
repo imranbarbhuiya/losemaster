@@ -13,7 +13,7 @@ import chess
 import chess.engine
 import chess.pgn
 
-from tools import match
+from tools import match, verify
 
 
 def position(line):
@@ -107,6 +107,33 @@ class ScriptedPlay(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(game.headers["Result"], "0-1")
                     self.assertEqual(game.headers["MisereResult"], "1-0")
                     self.assertTrue(game.end().board().is_checkmate())
+
+    async def test_audit_black_to_move_and_reject_bad_score(self):
+        # A FEN can start on a high ply with no opening moves in its stack.
+        board = chess.Board("8/8/4P3/P7/4Q2p/2B2PNP/5k1K/7R b - - 4 62")
+        self.assertTrue(board.is_valid())
+        self.assertEqual([board.san(m) for m in board.legal_moves], ["hxg3#"])
+
+        @asynccontextmanager
+        async def fake_player(command, options):
+            reply = chess.engine.PlayResult(board.parse_san("hxg3#"), None)
+            yield Mock(play=AsyncMock(return_value=reply))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trial"
+            args = argparse.Namespace(a="new", b="old", a_option=[], b_option=[], out=str(path),
+                                      pairs=1, seed=1, clock=match.clock("5+0.01"), timeout=1)
+            with patch.object(match, "openings", return_value=[board]), \
+                    patch.object(verify, "openings", return_value=[board]), \
+                    patch.object(match, "player", fake_player), redirect_stdout(StringIO()):
+                self.assertEqual(await match.match(args), 0)
+                verify.audit(path)
+                report = path / "summary.json"
+                data = json.loads(report.read_text())
+                data["wdl_a"] = [2, 0, 0]
+                report.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, "incorrect wdl_a"):
+                    verify.audit(path)
 
 
 if __name__ == "__main__":

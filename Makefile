@@ -17,3 +17,4 @@ test: all
 	$(BLOOD) test --engine native
 	$(PYTHON) tests/test_rules.py --deep
 	$(PYTHON) -m unittest discover -s tests
+	$(PYTHON) tools/tactics.py --engine build/rookweft
