@@ -51,6 +51,8 @@ In the [games](lock-fresh/games.pgn), Lock won **14**, drew **497** and lost **1
 
 With no opening moves supplied, we played one pair at each of [1,000](start-1000/), [2,000](start-2000/), [5,000](start-5000/), [10,000](start-10000/), [20,000](start-20000/) and [50,000](start-50000/) nodes per move. Both colors drew at every budget except 20,000, where Scout lost one and drew one. These are deterministic examples of a single position and cannot estimate playing strength. Use `--startpos --pairs 1 --seed 1` instead of the opening options and set the corresponding node limit.
 
+The final build (`fe1ee98`, named `losemaster.exe`) drew both colors at [1,000](lock-start-1000/), [2,000](lock-start-2000/), [5,000](lock-start-5000/), [10,000](lock-start-10000/) and [20,000](lock-start-20000/) nodes per move. At [50,000](lock-start-50000/) it drew as White and lost as Black. In game 1.2, Fairy-Stockfish forced **107.Qa6+ Ke4 108.Qe6+ Kd3 109.Qd1+ Qxd1#**. Use the same starting-position command with `--a ./losemaster.exe`.
+
 ### Composed positions
 
 On the [24 original selfmates in two](../tests/tactics.txt), Scout scored [22 wins, 13 draws and 13 losses](scout-tactics/) at 400 nodes per move (59.38%, conservative 95% interval 31.65–87.10%, exact paired p = 0.00391). It won nine pairs and tied fifteen. The exact test uses the nine unequal pairs, while the interval here uses a conservative bound on the mean for fewer than 30 pairs. These are known test positions chosen for a forced finish. This measures short tactics and gives no estimate of performance from ordinary openings. Use `--tactics --pairs 24 --seed 49 --nodes 400`.
@@ -60,6 +62,8 @@ On the [24 original selfmates in two](../tests/tactics.txt), Scout scored [22 wi
 ### Fixed time per move
 
 On the same 32 pairs at five milliseconds requested per move, Scout scored **3 wins, 59 draws and 2 losses** ([games](scout-time/games.pgn), [settings](scout-time/summary.json)). The score was 50.78% with a 95% interval of 47.15% to 54.41%, paired p = 1. Every decisive game ended with a forced final reply. Timing depends on system load. To repeat this run, replace `--nodes 5000` in the Fairy-Stockfish command below with `--movetime 5` and choose a new output directory.
+
+[Lock](lock-time/) won one game and drew 127 across the first 64 pairs (50.39%, approximate 95% interval 49.59–51.19%, paired p = 1). Use `--a ./lock.exe --pairs 64 --seed 181 --movetime 5`. Both engines received the same UCI movetime request. No game ended by forfeit. This trial did not establish a speed advantage.
 
 ## Development matches
 
