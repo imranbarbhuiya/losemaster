@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "a": "./scout.exe",
+    "a_option": [],
+    "b": "./safe.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 1977,
+    "out": "scout-safe"
+  },
+  "wdl_a": [
+    12,
+    115,
+    1
+  ],
+  "reasons": {
+    "stalemate": 9,
+    "fifty_moves": 55,
+    "insufficient": 11,
+    "repetition": 40,
+    "checkmate": 13
+  },
+  "repetition_rate": 0.3125,
+  "score_a": 0.54296875,
+  "ci95": [
+    0.5160671307662668,
+    0.5698703692337332
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.00341796875,
+  "pair_counts_0_to_4": [
+    0,
+    1,
+    51,
+    12,
+    0
+  ]
+}

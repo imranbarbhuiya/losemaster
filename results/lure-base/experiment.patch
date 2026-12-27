@@ -1,0 +1,83 @@
+--- a/engine/eval.blood
++++ b/engine/eval.blood
+@@ -81,6 +81,5 @@
+     }
+-    let far = pawns
+-    value + (far & (255u64 << (32 - 8 * c))).popcount().to_i32() * 15
+-        + (far & (255u64 << (40 - 24 * c))).popcount().to_i32() * 54
+-        + (far & (255u64 << (48 - 40 * c))).popcount().to_i32() * 142
++    value + (pawns & (255u64 << (32 - 8 * c))).popcount().to_i32() * 15
++        + (pawns & (255u64 << (40 - 24 * c))).popcount().to_i32() * 54
++        + (pawns & (255u64 << (48 - 40 * c))).popcount().to_i32() * 142
+ }
+@@ -96,4 +95,4 @@
+     let score = lead + 13
+-    if lead > 540 { score += pawn_net(p, p.turn, them) }
+-    if lead < -540 { score -= pawn_net(p, p.turn ^ 1, us) }
++    if lead > 380 { score += cage(p, p.turn, us, them, lead) }
++    if lead < -380 { score -= cage(p, p.turn ^ 1, them, us, -lead) }
+     score
+@@ -101,5 +100,15 @@
+
+-// A pawn two ranks from our king can deliver mate by capturing a
+-// checking sacrifice. A fixed pawn chain keeps that plan available.
+-fn pawn_net(p: Board, side: u64, theirs: u64) -> i32 {
++@inline
++fn distance(a: u64, b: u64) -> i32 {
++    let x = a.trailing_zeros().to_i32()
++    let y = b.trailing_zeros().to_i32()
++    let file = (x & 7) - (y & 7)
++    let rank = (x >> 3) - (y >> 3)
++    std.num.max(std.num.max(file, -file), std.num.max(rank, -rank))
++}
++
++// Keep an enemy pawn that can be compelled to capture. With our king
++// behind the lock, the enemy king two files away can block three flights
++// and protect the checking pawn after it takes our sacrifice.
++fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32) -> i32 {
+     let own = p.side[side]
+@@ -108,3 +117,2 @@
+     let them = other & p.piece[KING]
+-    let flights = (king(us) & ~own & ~theirs).popcount().to_i32()
+     let pawns = p.piece[PAWN] & other
+@@ -113,14 +121,29 @@
+     let targets = if side == 0 { fixed >> 8 } else { fixed << 8 }
+-    let value = if fixed != 0 { 56i32 } else { 0i32 }
+-    if (fixed & (FILE_A | FILE_H)) != 0 { value += 36 }
+-    if (targets & us) != 0 {
+-        value += 200 - 18 * flights
+-        if flights <= 1 { value += 70 }
+-        if (king(them) & pawn_hits(us, side)) != 0 { value += 150 }
+-    } else if (targets & king(us)) != 0 {
+-        value += 90
+-    } else if (targets & king(king(us))) != 0 {
+-        value += 40
++    let best = 0i32
++    let flights = (king(us) & ~own & ~theirs).popcount().to_i32()
++    let exits = (king(them) & ~other & ~ours).popcount().to_i32()
++    while targets != 0 {
++        let home = bit(pop(mut targets))
++        let edge = (home & (FILE_A | FILE_H)) != 0
++        let behind = if side == 0 { home >> 8 } else { home << 8 }
++        let guard = east(east(home)) | west(west(home))
++        let near = distance(us, home)
++        let cost = distance(them, guard)
++        if (guard & (guard - 1)) != 0 {
++            cost = std.num.min(cost, distance(them, guard & (guard - 1)))
++        }
++        let value = 260 - near * 21 - cost * 11
++        if edge { value += 110 }
++        if near <= 2 { value += 60 - 20 * near }
++        if near == 0 {
++            value += 120 - 18 * flights - 22 * cost - 8 * exits
++            if behind == 0 || (behind & own) != 0 { value += 75 }
++            if cost == 0 { value += 140 }
++            if flights == 0 { value += 100 }
++        }
++        best = std.num.max(best, value)
+     }
+-    value
++    let weight = std.num.min(lead - 380, 900i32)
++    if best == 0 && (front & own) != 0 { best = 60 }
++    best * weight / 900
+ }

@@ -162,6 +162,23 @@ class Search(unittest.IsolatedAsyncioTestCase):
             board.push_san(reply)
         self.assertTrue(board.is_checkmate())
 
+    async def test_fairy_finish(self):
+        # Round 27.1. Several rook retreats win, then the last two keys are unique.
+        board = chess.Board("8/8/4R2p/7P/5k1K/1Q3N1P/8/8 w - - 81 98")
+        best, info = await self.go(board, "mate 3")
+        winning = "e6e8 e6e7 e6e3 e6e2 e6e1 f3g5 f3h2 f3d2 f3g1 f3e1".split()
+        self.assertIn(best, winning)
+        self.assertIn("score mate 3 ", info[-1])
+        for distance, key, forced in [(3, "Re3", "Kf5"), (2, "Qe6+", "Kf4"), (1, "Ng5", "hxg5#")]:
+            if distance < 3:
+                move, info = await self.go(board, "nodes 5000")
+                self.assertEqual(move, board.parse_san(key).uci())
+                self.assertIn(f"score mate {distance} ", info[-1])
+            board.push_san(key)
+            self.assertEqual(list(board.legal_moves), [board.parse_san(forced)])
+            board.push_san(forced)
+        self.assertTrue(board.is_checkmate())
+
     async def test_avoid_giving_mate(self):
         board = chess.Board("7k/8/5KQ1/8/8/8/8/8 w - - 0 1")
         for side in (board, board.mirror()):

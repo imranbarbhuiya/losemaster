@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "a": "./lure.exe",
+    "a_option": [],
+    "b": "./base.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 925,
+    "out": "lure-base"
+  },
+  "wdl_a": [
+    16,
+    112,
+    0
+  ],
+  "reasons": {
+    "fifty_moves": 44,
+    "repetition": 38,
+    "checkmate": 16,
+    "stalemate": 27,
+    "insufficient": 3
+  },
+  "repetition_rate": 0.296875,
+  "score_a": 0.5625,
+  "ci95": [
+    0.5323006478868245,
+    0.5926993521131755
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 6.103515625e-05,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    49,
+    14,
+    1
+  ]
+}

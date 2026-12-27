@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "a": "./lure.exe",
+    "a_option": [],
+    "b": "./safe.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 1977,
+    "out": "lure-safe"
+  },
+  "wdl_a": [
+    2,
+    126,
+    0
+  ],
+  "reasons": {
+    "repetition": 49,
+    "fifty_moves": 42,
+    "checkmate": 2,
+    "stalemate": 16,
+    "insufficient": 19
+  },
+  "repetition_rate": 0.3828125,
+  "score_a": 0.5078125,
+  "ci95": [
+    0.4965779815035546,
+    0.5190470184964454
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.5,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    62,
+    2,
+    0
+  ]
+}
