@@ -34,6 +34,10 @@ def audit(path):
     args = stats["settings"]
     book = openings(args.get("tactics", False))
     random.Random(args["seed"]).shuffle(book)
+    skip = args.get("skip", 0)
+    if skip < 0 or args["pairs"] < 1 or skip + args["pairs"] > len(book):
+        raise ValueError("invalid opening range")
+    book = book[skip:]
     points = []
     scores = Counter()
     reasons = Counter()

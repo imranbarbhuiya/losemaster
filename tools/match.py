@@ -159,14 +159,15 @@ def limit_for(args):
 
 async def match(args):
     suite = openings(getattr(args, "tactics", False))
-    if not 1 <= args.pairs <= len(suite):
-        raise ValueError(f"choose between 1 and {len(suite)} pairs")
+    skip = getattr(args, "skip", 0)
+    if skip < 0 or args.pairs < 1 or skip + args.pairs > len(suite):
+        raise ValueError(f"choose a nonempty range within {len(suite)} pairs")
     random.Random(args.seed).shuffle(suite)
     path = Path(args.out)
     path.mkdir(parents=True, exist_ok=False)
     reasons, scores, pairs = Counter(), Counter(), []
     with (path / "games.pgn").open("x") as f:
-        for i, opening in enumerate(suite[:args.pairs], 1):
+        for i, opening in enumerate(suite[skip:skip + args.pairs], 1):
             total = 0
             for a_white in (True, False):
                 board = opening.copy()
@@ -227,6 +228,8 @@ def main():
     parser.add_argument("--timeout", type=positive, default=30, help="watchdog seconds outside clock mode")
     parser.add_argument("--tactics", action="store_true", help="start from the composed selfmate positions")
     parser.add_argument("--pairs", type=positive, default=64)
+    parser.add_argument("--skip", type=int, default=0,
+                        help="skip this many shuffled pairs to test unused openings with the same seed")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--out", required=True, help="new directory for games.pgn and summary.json")
     return asyncio.run(match(parser.parse_args()))

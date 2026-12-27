@@ -123,8 +123,10 @@ class ScriptedPlay(unittest.IsolatedAsyncioTestCase):
             path = Path(tmp) / "trial"
             args = argparse.Namespace(a="new", b="old", a_option=[], b_option=[], out=str(path),
                                       pairs=1, seed=1, clock=match.clock("5+0.01"), timeout=1)
-            with patch.object(match, "openings", return_value=[board]), \
-                    patch.object(verify, "openings", return_value=[board]), \
+            args.skip = 1
+            # Seed 1 exchanges the two entries, leaving the test FEN second.
+            with patch.object(match, "openings", side_effect=lambda _: [board, chess.Board()]), \
+                    patch.object(verify, "openings", side_effect=lambda _: [board, chess.Board()]), \
                     patch.object(match, "player", fake_player), redirect_stdout(StringIO()):
                 self.assertEqual(await match.match(args), 0)
                 verify.audit(path)
