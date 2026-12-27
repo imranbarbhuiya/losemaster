@@ -142,6 +142,13 @@ class Search(unittest.IsolatedAsyncioTestCase):
         lines = await self.until("positions", timeout=15)
         self.assertEqual(lines, [f"positions {sum(counts)}"])
 
+    async def test_exact_mate_horizon_with_warm_table(self):
+        board = chess.Board("8/8/4P3/P7/4Q2p/2B2P1P/7K/5kNR w - - 1 61")
+        _, deep = await self.go(board, "mate 2")
+        self.assertIn("score mate 2 ", deep[-1])
+        _, shallow = await self.go(board, "mate 1")
+        self.assertNotIn("score mate ", shallow[-1])
+
     async def test_quiet_selfmate_from_match(self):
         # Round 7.1 of the pawn match. Black cannot move the king after Ng3.
         board = chess.Board("8/8/4P3/P7/4Q2p/2B2P1P/7K/5kNR w - - 1 61")

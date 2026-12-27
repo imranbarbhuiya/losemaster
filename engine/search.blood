@@ -150,7 +150,9 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
     let context = if p.half == 0 { 0u64 } else { past }
     let mode = if s.reduced { bit(63) } else { 0u64 }
     let signature = context ^ (p.half << 48) ^ (left << 58) ^ mode
-    if ply > 0 && hint != 0 && tt.depth >= d && tt.context == signature {
+    // A longer proof may exceed the requested "go mate" horizon.
+    let depth_ok = if s.reduced { tt.depth >= d } else { tt.depth == d }
+    if ply > 0 && hint != 0 && depth_ok && tt.context == signature {
         let value = relative(tt.score, -ply.to_i32())
         if tt.bound == 1 || (tt.bound == 2 && value >= high) || (tt.bound == 3 && value <= low) { return value }
     }
