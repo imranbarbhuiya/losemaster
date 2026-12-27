@@ -8,7 +8,11 @@ One finish from [round 7.1](results/pawn/games.pgn) shows what that means. White
 
 The default evaluator keeps active pieces and looks for a blocked enemy pawn that could capture next to Losemaster’s king and deliver mate. In two successive matches from ordinary openings, enemy pawns delivered 18 of the 20 wins. The [original match report](results/README.md) includes the draws, losses, opponents, test conditions and failed experiments. The early match records use the former name Rookweft. The trained evaluator remains optional. Neither the standalone network nor a blend with the hand-built evaluation established a gain in match play.
 
-See the [Losemaster experiments](results/losemaster.md) for current results, machine details, confidence intervals and replay commands.
+## Playing strength
+
+Against Fairy-Stockfish in misère mode, Losemaster forced **98.Re3 Kf5 99.Qe6+ Kf4 100.Ng5 hxg5#** in [game 27.1](results/scout-fairy/games.pgn). Black had exactly one legal reply at each step. From all 128 ordinary openings at 5,000 nodes per move, Scout scored 2 wins, 251 draws and 3 losses. It won the separate tactical match, 22 wins to 13 with 13 draws. The full games leave overall strength against Fairy-Stockfish unresolved.
+
+The [match report](results/losemaster.md) includes conditions, uncertainty, replay commands and unsuccessful experiments.
 
 ## Build and play
 

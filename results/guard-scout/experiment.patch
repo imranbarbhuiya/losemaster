@@ -1,0 +1,98 @@
+--- a/engine/eval.blood
++++ b/engine/eval.blood
+@@ -75,4 +75,15 @@
+     value -= (theirs & own & ~ours & ~k).popcount().to_i32() * 14
+     value -= (theirs & queens).popcount().to_i32() * 26
++    let minor = knight(knights) | diagonal(bishops, free)
++    let major = enemy & (p.piece[ROOK] | p.piece[QUEEN])
++    value += (minor & major).popcount().to_i32() * 31
++    value += (minor & ~theirs & center).popcount().to_i32() * 4
++    value += (rooks & ours).popcount().to_i32() * 10
++    let shelter = king(k) & own & ~p.piece[QUEEN]
++    let pressure = (king(k) & theirs & ~ours).popcount().to_i32()
++    if major != 0 {
++        value -= pressure * (4 + 3 * pressure)
++        value += shelter.popcount().to_i32() * 5
++    }
+     if (enemy & p.piece[QUEEN]) != 0 {
+         value += (king(k) & pawns).popcount().to_i32() * 11
+@@ -80,4 +91,14 @@
+         if (k & back & 0xc7c7c7c7c7c7c7c7u64) != 0 { value += 20 }
+     }
++    let columns = pawns
++    columns |= columns >> 8
++    columns |= columns >> 16
++    columns |= columns >> 32
++    columns &= 255
++    let files = columns * 0x0101010101010101u64
++    value -= (pawns.popcount().to_i32() - columns.popcount().to_i32()) * 15
++    value -= (pawns & ~adjacent(files)).popcount().to_i32() * 10
++    value += (rooks & ~files).popcount().to_i32() * 17
++    value += (knights & pawn_hits(pawns, c) & ~danger & center).popcount().to_i32() * 20
+     // A passed pawn can supply the extra queen for a checking sacrifice.
+     let wall = enemy & p.piece[PAWN]
+@@ -166,4 +187,17 @@
+     let weight = std.num.min(lead - 380, 900i32)
+     if best == 0 && (front & own) != 0 { best = 60 }
+-    best * weight / 900
+-}
++    // With a large lead, preserve one pawn for the final capture. In
++    // defense this rewards getting our pawns out of a potential trap.
++    let late = std.num.clamp(lead - 660, 0i32, 900i32)
++    let danger = 0i32
++    if pawns != 0 {
++        danger += 135
++        if fixed != 0 { danger += 105 }
++        if (pawns & (FILE_A | FILE_H)) != 0 { danger += 55 }
++    }
++    if flights == 0 { danger += 94 }
++    if flights == 1 { danger += 28 }
++    danger += 28 * (5 - exits)
++    if (king(king(us)) & them) != 0 { danger += 95 }
++    (best * weight + danger * late) / 900
++}
+--- a/engine/search.blood
++++ b/engine/search.blood
+@@ -134,5 +134,5 @@
+         // At a quiet horizon a piece about to be recaptured is often
+         // overvalued. Extend exchanges only in the selective search.
+-        if in_check || !s.reduced || depth <= -4 || ply >= MAX_PLY - 1 || value >= high {
++        if in_check || !s.reduced || depth <= -7 || ply >= MAX_PLY - 1 || value >= high {
+             return value
+         }
+@@ -159,5 +159,5 @@
+             if checked(q, p.turn) { continue }
+             if promotion(m) == 0 && !checked(q, q.turn) {
+-                if value + worth(victim(m)) + 220 < lower { continue }
++                if value + worth(victim(m)) + 155 < lower { continue }
+                 if mover(m) != KING && worth(mover(m)) > worth(victim(m)) + 100
+                     && attacked(q, bit(dst(m)), q.turn) { continue }
+@@ -220,5 +220,15 @@
+         for i in 0..moves.n {
+             let m = moves.items[i]
+-            if mover(m) == PAWN || mover(m) == KING || m == hint { continue }
++            if m == hint { continue }
++            if victim(m) == 0 {
++                if mover(m) == KING && (dst(m) + 2 == src(m) || src(m) + 2 == dst(m)) {
++                    order[i] += 11000
++                }
++                if mover(m) == KNIGHT || mover(m) == BISHOP {
++                    if (bit(src(m)) & BACK) != 0 { order[i] += 1600 }
++                    if (bit(dst(m)) & 0x00003c3c3c3c0000u64) != 0 { order[i] += 720 }
++                }
++            }
++            if mover(m) == PAWN || mover(m) == KING { continue }
+             if (bit(dst(m)) & danger) != 0 && worth(mover(m)) > worth(victim(m)) {
+                 order[i] -= 610000
+@@ -242,6 +252,9 @@
+         let q = play(p, m)
+         if checked(q, p.turn) { continue }
+-        if selective && d <= 3 && tried >= (3 + d * d).to_u64() && best > -6000
+-            && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) { continue }
++        if selective && d <= 3 && tried > 0 && best > -6000
++            && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) {
++            if tried >= (3 + d * d).to_u64() { continue }
++            if d <= 2 && best + d * 140 <= alpha && tried >= 3 { continue }
++        }
+         let score = 0i32
+         if tried == 0 {

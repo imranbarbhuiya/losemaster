@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "a": "./guard.exe",
+    "a_option": [],
+    "b": "./scout.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 777,
+    "out": "guard-scout"
+  },
+  "wdl_a": [
+    6,
+    120,
+    2
+  ],
+  "reasons": {
+    "fifty_moves": 56,
+    "repetition": 40,
+    "insufficient": 21,
+    "checkmate": 8,
+    "stalemate": 3
+  },
+  "repetition_rate": 0.3125,
+  "score_a": 0.515625,
+  "ci95": [
+    0.4931559630071092,
+    0.5380940369928908
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.2890625,
+  "pair_counts_0_to_4": [
+    0,
+    2,
+    56,
+    6,
+    0
+  ]
+}
