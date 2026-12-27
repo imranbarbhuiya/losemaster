@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "a": "./safe.exe",
+    "a_option": [],
+    "b": "./base.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 925,
+    "out": "safe-base"
+  },
+  "wdl_a": [
+    7,
+    121,
+    0
+  ],
+  "reasons": {
+    "repetition": 36,
+    "stalemate": 27,
+    "fifty_moves": 50,
+    "checkmate": 7,
+    "insufficient": 8
+  },
+  "repetition_rate": 0.28125,
+  "score_a": 0.52734375,
+  "ci95": [
+    0.5071911971454361,
+    0.5474963028545639
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.015625,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    57,
+    7,
+    0
+  ]
+}

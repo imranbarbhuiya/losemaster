@@ -8,6 +8,8 @@ One finish from [round 7.1](results/pawn/games.pgn) shows what that means. White
 
 The default evaluator keeps active pieces and looks for a blocked enemy pawn that could capture next to Losemaster’s king and deliver mate. In two successive matches from ordinary openings, enemy pawns delivered 18 of the 20 wins. The [original match report](results/README.md) includes the draws, losses, opponents, test conditions and failed experiments. The early match records use the former name Rookweft. The trained evaluator remains optional. Neither the standalone network nor a blend with the hand-built evaluation established a gain in match play.
 
+See the [Losemaster experiments](results/losemaster.md) for current results, machine details, confidence intervals and replay commands.
+
 ## Build and play
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and a host Clang. The Makefile defaults to one compiler worker, `/usr/bin/clang` and `blood` on PATH, preferring an isolated installation at `.local/toolchain/blood` if present. The executable polls POSIX stdin on macOS and uses PeekNamedPipe for UCI pipes on Windows. On Windows x64, use the official Blood package with Clang and Visual Studio Build Tools, set BLOOD_JOBS to 1 and run `blood build --release -o losemaster.exe`. The Windows console itself is not a pipe. Use a UCI client for interactive stop commands.
@@ -48,7 +50,7 @@ To play from the initial position, use `position startpos`, then `go movetime 10
 
 Blood implements bitboards, prefix-fill slider attacks, legal filtering, position history, iterative deepening, principal variation search, move ordering, a transposition table, time management and neural inference. A stored move can order a position seen via another history. Reusing its score requires matching the reversible history signature, halfmove clock, search mode and check extension budget.
 
-Normal search tries up to two moves of forcing checks and king immobilizations first. It accepts a line only when every legal defense ends in selfmate. The main search uses late move reductions and follows captures and promotions up to four extra plies at a quiet horizon. Static evaluation there assumes a side can preserve its position. That assumption can fail in zugzwang. Use `go mate N` to check a short finish without these heuristics.
+With at most 18 pieces, normal search tries up to two moves of forcing checks and king immobilizations first. It accepts a line only when every legal defense ends in selfmate. The main search uses late move reductions and follows captures and promotions up to four extra plies at a quiet horizon. Static evaluation there assumes a side can preserve its position. That assumption can fail in zugzwang. Use `go mate N` to check a short finish without these heuristics.
 
 The tactical suite includes 24 original selfmates in two. The checker independently confirms that each has exactly one winning first move and no shorter win. Run `.venv/bin/python tools/tactics.py --lines` to see the continuations against every defense. The tests and tournament driver use the independent Python chess library as referee.
 
