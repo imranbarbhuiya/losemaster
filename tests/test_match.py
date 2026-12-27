@@ -24,6 +24,13 @@ def position(line):
 
 
 class Scoring(unittest.TestCase):
+    def test_no_opening_book(self):
+        settings = dict(startpos=True, pairs=1, seed=32)
+        self.assertEqual(match.starting_positions(settings), [chess.Board()])
+        for invalid in (dict(pairs=2), dict(skip=1), dict(tactics=True)):
+            with self.assertRaises(ValueError):
+                match.starting_positions(settings | invalid)
+
     def test_suite(self):
         boards = match.openings()
         self.assertEqual(len(set(board.epd() for board in boards)), 128)
@@ -126,7 +133,6 @@ class ScriptedPlay(unittest.IsolatedAsyncioTestCase):
             args.skip = 1
             # Seed 1 exchanges the two entries, leaving the test FEN second.
             with patch.object(match, "openings", side_effect=lambda _: [board, chess.Board()]), \
-                    patch.object(verify, "openings", side_effect=lambda _: [board, chess.Board()]), \
                     patch.object(match, "player", fake_player), redirect_stdout(StringIO()):
                 self.assertEqual(await match.match(args), 0)
                 verify.audit(path)

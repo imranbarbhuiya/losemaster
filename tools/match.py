@@ -50,6 +50,22 @@ def openings(tactical=False):
     return boards
 
 
+def starting_positions(settings):
+    """Choose a shuffled slice, or one color-reversed pair without a book."""
+    if settings.get("startpos"):
+        if settings.get("tactics"):
+            raise ValueError("the initial position and tactical suite are mutually exclusive")
+        suite = [chess.Board()]
+    else:
+        suite = openings(settings.get("tactics", False))
+    skip = settings.get("skip", 0)
+    pairs = settings["pairs"]
+    if skip < 0 or pairs < 1 or skip + pairs > len(suite):
+        raise ValueError(f"choose a nonempty range within {len(suite)} pairs")
+    random.Random(settings["seed"]).shuffle(suite)
+    return suite[skip:skip + pairs]
+
+
 def result(winner):
     return "1-0" if winner == chess.WHITE else "0-1"
 
@@ -158,16 +174,12 @@ def limit_for(args):
 
 
 async def match(args):
-    suite = openings(getattr(args, "tactics", False))
-    skip = getattr(args, "skip", 0)
-    if skip < 0 or args.pairs < 1 or skip + args.pairs > len(suite):
-        raise ValueError(f"choose a nonempty range within {len(suite)} pairs")
-    random.Random(args.seed).shuffle(suite)
+    suite = starting_positions(vars(args))
     path = Path(args.out)
     path.mkdir(parents=True, exist_ok=False)
     reasons, scores, pairs = Counter(), Counter(), []
     with (path / "games.pgn").open("x") as f:
-        for i, opening in enumerate(suite[skip:skip + args.pairs], 1):
+        for i, opening in enumerate(suite, 1):
             total = 0
             for a_white in (True, False):
                 board = opening.copy()
@@ -226,13 +238,18 @@ def main():
     mode.add_argument("--movetime", type=positive, help="milliseconds per move")
     mode.add_argument("--clock", type=clock, metavar="BASE+INC", help="seconds, e.g. 10+0.1")
     parser.add_argument("--timeout", type=positive, default=30, help="watchdog seconds outside clock mode")
-    parser.add_argument("--tactics", action="store_true", help="start from the composed selfmate positions")
-    parser.add_argument("--pairs", type=positive, default=64)
+    starting = parser.add_mutually_exclusive_group()
+    starting.add_argument("--tactics", action="store_true", help="start from the composed selfmate positions")
+    starting.add_argument("--startpos", action="store_true", help="one pair from the initial board, no opening moves")
+    parser.add_argument("--pairs", type=positive, help="default 64 for openings, 24 for tactics, 1 for startpos")
     parser.add_argument("--skip", type=int, default=0,
                         help="skip this many shuffled pairs to test unused openings with the same seed")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--out", required=True, help="new directory for games.pgn and summary.json")
-    return asyncio.run(match(parser.parse_args()))
+    args = parser.parse_args()
+    if args.pairs is None:
+        args.pairs = 1 if args.startpos else 24 if args.tactics else 64
+    return asyncio.run(match(args))
 
 
 if __name__ == "__main__":

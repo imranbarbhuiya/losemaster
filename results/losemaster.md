@@ -25,6 +25,10 @@ for turns in range(1, 4):
 PY
 ```
 
+### Fixed time per move
+
+On the same 32 pairs at five milliseconds requested per move, Scout scored **3 wins, 59 draws and 2 losses** ([games](scout-time/games.pgn), [settings](scout-time/summary.json)). The score was 50.78% with a 95% interval of 47.15% to 54.41%, paired p = 1. Every decisive game ended with a forced final reply. Timing depends on system load. To repeat this run, replace `--nodes 5000` in the Fairy-Stockfish command below with `--movetime 5` and choose a new output directory.
+
 ## Development matches
 
 | Games | A | B | Seed | W–D–L | Score | 95% interval | Paired p |

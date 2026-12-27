@@ -4,15 +4,14 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
-import random
 
 import chess
 import chess.pgn
 
 if __package__:
-    from .match import openings, outcome, paired_stats
+    from .match import starting_positions, outcome, paired_stats
 else:
-    from match import openings, outcome, paired_stats
+    from match import starting_positions, outcome, paired_stats
 
 
 def forced_finish(board):
@@ -32,12 +31,7 @@ def forced_finish(board):
 def audit(path):
     stats = json.loads((path / "summary.json").read_text())
     args = stats["settings"]
-    book = openings(args.get("tactics", False))
-    random.Random(args["seed"]).shuffle(book)
-    skip = args.get("skip", 0)
-    if skip < 0 or args["pairs"] < 1 or skip + args["pairs"] > len(book):
-        raise ValueError("invalid opening range")
-    book = book[skip:]
+    book = starting_positions(args)
     points = []
     scores = Counter()
     reasons = Counter()

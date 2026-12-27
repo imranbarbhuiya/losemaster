@@ -1,0 +1,51 @@
+{
+  "settings": {
+    "a": "./scout.exe",
+    "a_option": [],
+    "b": "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": null,
+    "depth": null,
+    "movetime": 5,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 32,
+    "skip": 0,
+    "seed": 181,
+    "out": "scout-time"
+  },
+  "wdl_a": [
+    3,
+    59,
+    2
+  ],
+  "reasons": {
+    "stalemate": 19,
+    "fifty_moves": 12,
+    "insufficient": 15,
+    "checkmate": 5,
+    "repetition": 13
+  },
+  "repetition_rate": 0.203125,
+  "score_a": 0.5078125,
+  "ci95": [
+    0.4715413265092141,
+    0.5440836734907859
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    2,
+    27,
+    3,
+    0
+  ]
+}
