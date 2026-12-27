@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 // 16 shared ReLU units on each side's 20 inputs, with a signed difference
 // at the output. All runtime arithmetic is integer. RW1 folds feature

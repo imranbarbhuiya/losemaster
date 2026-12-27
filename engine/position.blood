@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 fn number(s: str) -> u64 {
     std.num.parse_u64(s) ?? 0u64

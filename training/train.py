@@ -1,4 +1,4 @@
-"""Train a small color-symmetric misère evaluator from Rookweft self-play."""
+"""Train a small color-symmetric misère evaluator from Losemaster self-play."""
 
 import argparse
 from hashlib import sha256

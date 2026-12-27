@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 // In misère chess an immobilized king is a resource. Active pieces still
 // matter: checks and pins can take away every non-mating response.

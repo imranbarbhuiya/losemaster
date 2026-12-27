@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 test "ep does not split repetition when the capturing pawn is pinned" {
     let a = parse_fen("4k3/8/8/r4pPK/8/8/8/8 w - f6 0 2") ?? Board {}

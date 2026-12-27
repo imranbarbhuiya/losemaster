@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 // A poll covers bytes still in the OS pipe. Multiple commands can also
 // arrive in the same read, so search and the main loop share this queue.

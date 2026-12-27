@@ -1,6 +1,6 @@
 Package {
-    name: "rookweft"
+    name: "losemaster"
     src: "engine"
-    entry: "rookweft.main"
+    entry: "losemaster.main"
     ffi: .Some { value: Ffi { symbols: ["poll", "GetStdHandle", "PeekNamedPipe"] } }
 }

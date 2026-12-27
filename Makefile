@@ -4,9 +4,9 @@ export BLOOD_CC ?= /usr/bin/clang
 PYTHON ?= .venv/bin/python
 
 .PHONY: all check test
-all: build/rookweft
+all: build/losemaster
 
-build/rookweft: package.blood $(wildcard engine/*.blood)
+build/losemaster: package.blood $(wildcard engine/*.blood)
 	mkdir -p build
 	$(BLOOD) build --release -o $@
 
@@ -17,4 +17,4 @@ test: all
 	$(BLOOD) test --engine native
 	$(PYTHON) tests/test_rules.py --deep
 	$(PYTHON) -m unittest discover -s tests
-	$(PYTHON) tools/tactics.py --engine build/rookweft
+	$(PYTHON) tools/tactics.py --engine build/losemaster

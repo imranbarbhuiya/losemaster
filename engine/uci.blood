@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 fn send(s: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("$s\n")?
@@ -43,8 +43,8 @@ fn budget(t: Vec<str>, side: u64) -> Limits {
 }
 
 fn handshake() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    send("id name Rookweft 0.1 (Misere Chess)")?
-    send("id author Rookweft")?
+    send("id name Losemaster 0.1 (Misere Chess)")?
+    send("id author Losemaster")?
     send("option name Hash type spin default 16 min 1 max 256")?
     send("option name Clear Hash type button")?
     send("option name EvalFile type string default <empty>")?

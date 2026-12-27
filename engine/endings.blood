@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 // With a bare king, the only live question is whether the other side
 // can be compelled to deliver mate. A king alone cannot check legally.

@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 // Generate training games locally. This xorshift stream is for reproducing
 // opening exploration and move noise across runs on different machines.

@@ -1,4 +1,4 @@
-# Rookweft
+# Losemaster
 
 A single-threaded UCI engine for **misère chess**, written in [Blood](https://blood-lang.org/). Both sides want to be checkmated. All normal chess moves, including castling, promotion and en passant, are legal. The king still has to escape check. Giving mate loses, receiving mate wins, and stalemate is a draw.
 
@@ -6,15 +6,15 @@ The search assumes the opponent will refuse to give mate whenever they have a be
 
 One finish from [round 7.1](results/pawn/games.pgn) shows what that means. White played **61.Ne2+ Kf2 62.Ng3!**. The knight offered itself to the h-pawn without giving check. Black had exactly one legal move, **62...hxg3#**. White won by receiving mate.
 
-The default evaluator keeps active pieces and looks for a blocked enemy pawn that could capture next to Rookweft’s king and deliver mate. In two successive matches from ordinary openings, enemy pawns delivered 18 of the 20 wins. The [match report](results/README.md) includes the draws, losses, opponents, test conditions and failed experiments. The trained evaluator remains optional. Neither the standalone network nor a blend with the hand-built evaluation established a gain in match play.
+The default evaluator keeps active pieces and looks for a blocked enemy pawn that could capture next to Losemaster’s king and deliver mate. In two successive matches from ordinary openings, enemy pawns delivered 18 of the 20 wins. The [original match report](results/README.md) includes the draws, losses, opponents, test conditions and failed experiments. The early match records use the former name Rookweft. The trained evaluator remains optional. Neither the standalone network nor a blend with the hand-built evaluation established a gain in match play.
 
 ## Build and play
 
-Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and a host Clang. The Makefile defaults to one compiler worker, `/usr/bin/clang` and `blood` on PATH, preferring an isolated installation at `.local/toolchain/blood` if present. The executable polls POSIX stdin on macOS and uses PeekNamedPipe for UCI pipes on Windows. On Windows x64, use the official Blood package with Clang and Visual Studio Build Tools, set BLOOD_JOBS to 1 and run `blood build --release -o rookweft.exe`. The Windows console itself is not a pipe. Use a UCI client for interactive stop commands.
+Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and a host Clang. The Makefile defaults to one compiler worker, `/usr/bin/clang` and `blood` on PATH, preferring an isolated installation at `.local/toolchain/blood` if present. The executable polls POSIX stdin on macOS and uses PeekNamedPipe for UCI pipes on Windows. On Windows x64, use the official Blood package with Clang and Visual Studio Build Tools, set BLOOD_JOBS to 1 and run `blood build --release -o losemaster.exe`. The Windows console itself is not a pipe. Use a UCI client for interactive stop commands.
 
 ```sh
 make BLOOD=/path/to/blood
-./build/rookweft
+./build/losemaster
 ```
 
 Enter these UCI commands in order. Wait for `bestmove` before sending `quit`.
@@ -68,7 +68,7 @@ The Python trainer uses PyTorch on one CPU thread. It fits a shared 20-input, 16
 
 The RW1 text format contains 320 input weights, 16 biases and 16 output weights. Integer inference in Blood folds feature scaling into the input weights and uses a 64-bit sum. Python tests compare the resulting values against an independent implementation. Training and match scripts are unnecessary to run the engine.
 
-Reproduce the first model with the baseline commit `ef6fe84` and the pinned Python packages. The seed controls the generator. The generator uses a private search state and the hand-built evaluation, independent of the UCI EvalFile setting.
+Reproduce the first model with the pre-rename baseline commit `ef6fe84` and the pinned Python packages. The seed controls the generator. The generator uses a private search state and the hand-built evaluation, independent of the UCI EvalFile setting.
 
 ```sh
 mkdir -p .local

@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 // On our plies try checks and positions that immobilize the opposing
 // king. Every legal defense must have a continuation. No finding here

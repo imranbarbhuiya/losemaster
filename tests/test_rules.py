@@ -9,7 +9,7 @@ from pathlib import Path
 import chess
 
 
-ENGINE = Path(__file__).resolve().parents[1] / "build" / "rookweft"
+ENGINE = Path(__file__).resolve().parents[1] / "build" / "losemaster"
 
 # Chess Programming Wiki contributors, https://chessprogramming.org/Perft_Results
 # Positions 1–6, nodes at depths 1 onwards. The quick run omits the final depth.

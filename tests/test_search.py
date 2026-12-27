@@ -9,7 +9,7 @@ import chess
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = Path(os.getenv("ROOKWEFT_ENGINE", ROOT / "build" / "rookweft")).resolve()
+ENGINE = Path(os.getenv("LOSEMASTER_ENGINE", ROOT / "build" / "losemaster")).resolve()
 
 # In each case only one move forces the opponent to deliver mate on the next ply.
 SELFMATES = (

@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 const WIN: i32 = 30000
 const INF: i32 = 31000

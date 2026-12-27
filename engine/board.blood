@@ -1,4 +1,4 @@
-namespace rookweft
+namespace losemaster
 
 // a1 = 0, h8 = 63. Keep color and piece type as orthogonal bitboards.
 const PAWN: u64 = 1
