@@ -1,0 +1,231 @@
+"""Paired Misère Chess matches. PGN uses orthodox Result and separate MisereResult.
+
+Example: python tools/match.py --a ./engine --b ./engine --b-option Eval=old \
+             --pairs 64 --nodes 1000 --out .local/first
+
+Choose the pair count and seed before running. Draw openings without replacement
+from the hand-written suite, then play both colors with fresh engines. Intervals
+describe variation across these openings, not strength against other opponents.
+"""
+
+import argparse
+import asyncio
+from collections import Counter
+from contextlib import asynccontextmanager, suppress
+import json
+import math
+from pathlib import Path
+import random
+import shlex
+import statistics
+import sys
+from time import monotonic
+
+import chess
+import chess.engine
+import chess.pgn
+
+
+BOOK = Path(__file__).with_name("openings.txt")
+DRAW = "1/2-1/2"
+
+
+def openings():
+    seen = set()
+    boards = []
+    for line in BOOK.read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        board = chess.Board()
+        for token in line.split():
+            board.push_san(token)
+        if board.epd() in seen or board.is_game_over():
+            raise ValueError(f"duplicate or terminal opening: {line}")
+        seen.add(board.epd())
+        boards.append(board)
+    return boards
+
+
+def result(winner):
+    return "1-0" if winner == chess.WHITE else "0-1"
+
+
+def outcome(board):
+    """(orthodox result, misère result, reason). Draws require actual positions."""
+    if board.is_checkmate():
+        return result(not board.turn), result(board.turn), "checkmate"
+    if board.is_insufficient_material():
+        return DRAW, DRAW, "insufficient"
+    if board.is_stalemate():
+        return DRAW, DRAW, "stalemate"
+    if board.halfmove_clock >= 100:
+        return DRAW, DRAW, "fifty_moves"
+    if board.is_repetition(3):
+        return DRAW, DRAW, "repetition"
+    return None
+
+
+def paired_stats(points):
+    """Each observation is A's total in half-points for one pair (0 through 4)."""
+    n = len(points)
+    score = sum(points) / (4 * n)
+    if n >= 30 and len(set(points)) > 1:
+        # 2.05 rounds up the 97.5th Student quantile for >= 29 degrees of freedom.
+        delta = 2.05 * statistics.stdev(points) / (4 * math.sqrt(n))
+        method = "approximate paired t"
+    else:
+        # No t estimate for constant samples. Hoeffding uses only the score bounds.
+        delta = math.sqrt(math.log(40) / (2 * n))
+        method = "Hoeffding"
+
+    # Exact two-sided sign-flip test under exchangeability of A and B per pair.
+    ways = Counter({0: 1})
+    for value in points:
+        nxt = Counter()
+        for total, count in ways.items():
+            nxt[total + value - 2] += count
+            nxt[total - value + 2] += count
+        ways = nxt
+    observed = abs(sum(points) - 2 * n)
+    extreme = sum(count for value, count in ways.items() if abs(value) >= observed)
+    return {
+        "score_a": score,
+        "ci95": [max(0, score - delta), min(1, score + delta)],
+        "interval_method": method,
+        "paired_p_two_sided": extreme / 2**n,
+        "pair_counts_0_to_4": [points.count(i) for i in range(5)],
+    }
+
+
+@asynccontextmanager
+async def player(command, options):
+    transport, engine = await asyncio.wait_for(chess.engine.popen_uci(shlex.split(command)), 15)
+    try:
+        config = {}
+        for option in options:
+            name, value = option.split("=", 1)
+            if engine.options[name].type == "check":
+                if value.lower() not in ("true", "false"):
+                    raise ValueError(f"expected true or false: {option}")
+                value = value.lower() == "true"
+            config[name] = value
+        await engine.configure(config)
+        await asyncio.wait_for(engine.ping(), 15)
+        yield engine
+    finally:
+        with suppress(chess.engine.EngineError, TimeoutError):
+            await asyncio.wait_for(engine.quit(), 1)
+        transport.close()
+
+
+async def play(board, engines, limit, watchdog):
+    while (end := outcome(board)) is None:
+        engine = engines[board.turn]
+        remaining = limit.white_clock if board.turn else limit.black_clock
+        timeout = remaining if remaining is not None else watchdog + (limit.time or 0)
+        start = monotonic()
+        try:
+            response = await asyncio.wait_for(engine.play(board, limit), timeout)
+            elapsed = monotonic() - start
+            if remaining is not None and elapsed >= remaining:
+                raise TimeoutError
+            if not response.move or not board.is_legal(response.move):
+                raise chess.engine.EngineError(f"illegal move: {response.move}")
+        except (TimeoutError, chess.engine.EngineError) as error:
+            winner = result(not board.turn)
+            reason = "timeout" if isinstance(error, TimeoutError) else "engine_error"
+            print(f"{reason} at {board.fen()}: {error}", file=sys.stderr)
+            return winner, winner, reason
+        if remaining is not None:
+            if board.turn:
+                limit.white_clock += limit.white_inc - elapsed
+            else:
+                limit.black_clock += limit.black_inc - elapsed
+        board.push(response.move)
+    return end
+
+
+def limit_for(args):
+    if args.clock:
+        base, inc = args.clock
+        return chess.engine.Limit(white_clock=base, black_clock=base, white_inc=inc, black_inc=inc)
+    return chess.engine.Limit(nodes=args.nodes, depth=args.depth,
+                              time=args.movetime / 1000 if args.movetime else None)
+
+
+async def match(args):
+    suite = openings()
+    if not 1 <= args.pairs <= len(suite):
+        raise ValueError(f"choose between 1 and {len(suite)} pairs")
+    random.Random(args.seed).shuffle(suite)
+    path = Path(args.out)
+    path.mkdir(parents=True, exist_ok=False)
+    reasons, scores, pairs = Counter(), Counter(), []
+    with (path / "games.pgn").open("x") as f:
+        for i, opening in enumerate(suite[:args.pairs], 1):
+            total = 0
+            for a_white in (True, False):
+                board = opening.copy()
+                async with player(args.a, args.a_option) as a, player(args.b, args.b_option) as b:
+                    ordinary, misere, reason = await play(
+                        board, {a_white: a, not a_white: b}, limit_for(args), args.timeout)
+                points = 1 if misere == DRAW else 2 if misere == result(a_white) else 0
+                total += points
+                scores[points] += 1
+                reasons[reason] += 1
+                game = chess.pgn.Game.from_board(board)
+                game.headers.update(
+                    Event="Misere Chess", Round=f"{i}.{1 if a_white else 2}",
+                    White="A" if a_white else "B", Black="B" if a_white else "A",
+                    Result=ordinary, MisereResult=misere, Reason=reason,
+                    OpeningPly=str(opening.ply()))
+                print(game, file=f, end="\n\n", flush=True)
+            pairs.append(total)
+            print(f"{i}/{args.pairs} pairs  A +{scores[2]} ={scores[1]} -{scores[0]}"
+                  f"  repetitions {reasons['repetition']}", flush=True)
+    summary = {
+        "settings": vars(args),
+        "wdl_a": [scores[2], scores[1], scores[0]],
+        "reasons": dict(reasons),
+        "repetition_rate": reasons["repetition"] / (args.pairs * 2),
+        **paired_stats(pairs),
+    }
+    report = json.dumps(summary, indent=2)
+    (path / "summary.json").write_text(report + "\n")
+    print(report)
+    return 1 if reasons["timeout"] or reasons["engine_error"] else 0
+
+
+def positive(value):
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be positive")
+    return n
+
+
+def clock(value):
+    base, inc = map(float, value.split("+"))
+    if not (0 < base < math.inf and 0 <= inc < math.inf):
+        raise argparse.ArgumentTypeError("expected positive base and nonnegative increment")
+    return base, inc
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for side in ["a", "b"]:
+        parser.add_argument("--" + side, required=True, help="quoted engine command")
+        parser.add_argument("--" + side + "-option", action="append", default=[], metavar="Name=value")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--nodes", type=positive)
+    mode.add_argument("--depth", type=positive)
+    mode.add_argument("--movetime", type=positive, help="milliseconds per move")
+    mode.add_argument("--clock", type=clock, metavar="BASE+INC", help="seconds, e.g. 10+0.1")
+    parser.add_argument("--timeout", type=positive, default=30, help="watchdog seconds outside clock mode")
+    parser.add_argument("--pairs", type=positive, default=64)
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--out", required=True, help="new directory for games.pgn and summary.json")
+    return asyncio.run(match(parser.parse_args()))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

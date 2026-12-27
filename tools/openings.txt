@@ -1,0 +1,132 @@
+# Hand-picked lines. Each ends at a different legal, nonterminal position.
+# First 64: conventional development, different pawn structures and castling.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6
+e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5
+e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6
+e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7
+e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5
+e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4
+e4 e5 Nc3 Nc6 g3 g6
+e4 e5 Bc4 Bc5 d3 d6
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6
+e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 e5
+e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7
+e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6
+e4 c5 c3 d5 exd5 Qxd5
+e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7
+e4 c5 Nf3 d6 Bb5+ Bd7 Bxd7+ Qxd7
+e4 e6 d4 d5 e5 c5 c3 Nc6
+e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7
+e4 e6 d4 d5 Nc3 Bb4 e5 c5
+e4 e6 d4 d5 exd5 exd5 Nf3 Nf6
+e4 c6 d4 d5 e5 Bf5 Nf3 e6
+e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5
+e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6
+e4 c6 Nf3 d5 Nc3 Bg4
+e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7
+e4 d6 d4 Nf6 Nc3 g6 f4 Bg7
+e4 d5 exd5 Qxd5 Nc3 Qa5
+e4 d5 exd5 Nf6 d4 Nxd5
+e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4
+e4 g6 d4 Bg7 Nc3 d6 f4 c6
+e4 b6 d4 Bb7 Bd3 e6
+e4 Nc6 d4 e5 d5 Nce7
+d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7
+d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5
+d4 d5 c4 e6 Nf3 c5 e3 Nc6
+d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5
+d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5
+d4 d5 c4 c6 Nc3 Nf6 e3 e6
+d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6
+d4 d5 Bf4 Nf6 e3 c5 c3 Nc6
+d4 d5 Nf3 Nf6 e3 e6 Bd3 c5
+d4 d5 Nc3 Nf6 Bg5 Nbd7
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O
+d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5
+d4 Nf6 c4 g6 g3 Bg7 Bg2 d5
+d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O
+d4 Nf6 c4 e6 Nc3 Bb4 Qc2 d5
+d4 Nf6 c4 e6 Nf3 b6 g3 Bb7
+d4 Nf6 c4 e6 Nf3 d5 g3 Be7
+d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6
+d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7
+c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5
+c4 e5 Nc3 Nc6 g3 g6 Bg2 Bg7
+c4 c5 Nf3 Nf6 g3 g6
+c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7
+c4 e6 Nc3 d5 d4 c6 e4
+c4 Nf6 Nc3 e5 Nf3 Nc6
+Nf3 d5 g3 c5 Bg2 Nc6 O-O e5
+Nf3 d5 c4 e6 b3 Nf6 Bb2 Be7
+Nf3 Nf6 g3 g6 Bg2 Bg7 O-O O-O
+b3 d5 Bb2 Nf6 e3 e6
+g3 d5 Bg2 e5 d3 Nf6
+f4 d5 Nf3 Nf6 e3 g6
+# Next 64: gambits, open lines to the king, early king walks and cramped kings.
+# These deliberately offer tactical choices including checks to avoid.
+e4 e5 f4 exf4 Nf3 g5 h4 g4
+e4 e5 f4 exf4 Bc4 Qh4+ Kf1
+e4 e5 f4 exf4 Nc3 Qh4+ Ke2
+e4 e5 f4 d5 exd5 e4
+e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5
+e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2
+e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 d5
+e4 e5 Nf3 f6 Nxe5 fxe5
+e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6
+e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4
+e4 e5 Nf3 f5 Nxe5 Qf6
+e4 e5 Nc3 Nf6 f4 d5
+e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6
+e4 c5 b4 cxb4 a3 d5
+d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3
+d4 d5 c4 e5 dxe5 d4 Nf3 Nc6
+d4 Nf6 c4 e5 dxe5 Ng4
+d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6
+d4 f5 e4 fxe4 Nc3 Nf6 Bg5
+d4 e5 dxe5 Nc6 Nf3 Qe7
+d4 d5 Nc3 Nf6 e4 dxe4 f3 e5
+f4 e5 fxe5 d6 exd6 Bxd6
+f3 e5 g4
+f4 e6 g4 d5 h3
+e4 f6 d4 g5
+e3 f5 d4 g5
+g4 e5 f3 d5 e3
+g4 d5 Bg2 Bxg4 c4
+e4 g5 d4 f6 Nc3
+e4 e5 Qh5 Nc6 Bc4 Nf6
+e4 e5 Bc4 Nc6 Qf3 d6
+e4 e5 Qh5 g6 Qxe5+ Qe7 Qxh8
+e4 e5 Bc4 Bc5 Qh5 Qf6
+e4 e5 Qf3 Bc5 Bc4 Qh4
+f3 e5 e4 Bc5 g4
+e4 f6 Bc4 g5 d4
+d4 f5 Bg5 h6 Bh4 g5 Bg3 f4
+d4 f5 e3 g5 h4
+e4 e5 Ke2 Nc6 Ke3
+e4 e5 Nf3 Ke7 Nxe5
+e4 e5 Ke2 Ke7 d4 d5
+e4 d5 exd5 Qxd5 Ke2
+e4 d5 exd5 Qxd5 Nc3 Qe5+ Be2 Bg4
+d4 e5 dxe5 Ke7
+d4 d5 Kd2 Nc6 Kc3
+e4 c5 Ke2 d5 d3
+e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+ Kxf7
+e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Bxf2+ Kxf2
+e4 e5 Nf3 Nc6 Nxe5 Nxe5 d4 Nc6 d5
+e4 e5 Bc4 Bc5 Bxf7+ Kxf7 Qh5+
+e4 e5 Nf3 Nc6 Bc4 d6 Ng5 Nh6 Nxf7
+e4 e5 Nc3 Nc6 Nd5 Nge7 c3 d6
+e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5
+e4 e5 Nc3 Nf6 Bc4 Nxe4 Bxf7+ Kxf7
+e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4
+e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4
+e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7 Qd2 O-O O-O-O
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O
+e4 c5 Nc3 d6 f4 Nc6 Nf3 g6 Bc4 Bg7 f5
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O e5
+d4 d5 Bf4 Nf6 Nc3 e6 Nb5 Na6

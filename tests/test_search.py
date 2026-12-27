@@ -1,0 +1,194 @@
+"""Black-box UCI tests for misère chess, where getting checkmated wins."""
+
+import asyncio
+from pathlib import Path
+import unittest
+
+import chess
+
+
+ENGINE = Path(__file__).resolve().parents[1] / "build" / "rookweft"
+
+# In each case only one move forces the opponent to deliver mate on the next ply.
+SELFMATES = (
+    ("8/8/1Q6/2n5/k1N5/2b5/NR6/KB6 w - - 0 1", "b6b3", "c5b3"),
+    ("1q6/8/8/8/RR6/2P5/P1KP4/k7 w - - 0 1", "b4b1", "b8b1"),
+    ("kb6/nr6/2B5/K1n5/2N5/1q6/8/8 b - - 0 1", "b3b6", "c4b6"),
+    ("K7/p1kp4/2p5/rr6/8/8/8/1Q6 b - - 0 1", "b5b8", "b1b8"),
+)
+
+
+def forced_selfmates(board):
+    """Exhaust all replies. Stalemating or mating the opponent never qualifies."""
+    solutions = {}
+    for move in list(board.legal_moves):
+        board.push(move)
+        replies = list(board.legal_moves)
+        for reply in replies:
+            board.push(reply)
+            mate = board.is_checkmate()
+            board.pop()
+            if not mate:
+                break
+        else:
+            if replies:
+                solutions[move.uci()] = [reply.uci() for reply in replies]
+        board.pop()
+    return solutions
+
+
+class Search(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.engine = await asyncio.create_subprocess_exec(
+            str(ENGINE), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+        )
+        self.addAsyncCleanup(self.shutdown)
+        self.send("uci")
+        hello = await self.until("uciok")
+        self.assertTrue(any(line.startswith("id name ") for line in hello))
+        self.send("ucinewgame\nisready")
+        await self.until("readyok")
+
+    async def shutdown(self):
+        try:
+            output, _ = await asyncio.wait_for(self.engine.communicate(b"quit\n"), 3)
+        finally:
+            if self.engine.returncode is None:
+                self.engine.kill()
+                await self.engine.wait()
+        self.assertEqual(self.engine.returncode, 0)
+        self.assertNotIn(b"bestmove", output)
+
+    def send(self, command):
+        self.engine.stdin.write((command + "\n").encode())
+
+    async def until(self, token, timeout=5):
+        lines = []
+        async with asyncio.timeout(timeout):
+            while True:
+                raw = await self.engine.stdout.readline()
+                self.assertTrue(raw, f"Engine closed stdout before {token}. Last lines {lines[-3:]}")
+                line = raw.decode().strip()
+                lines.append(line)
+                if line == token or line.startswith(token + " "):
+                    return lines
+                self.assertFalse(line.startswith("bestmove"), f"Unexpected reply {line}")
+                self.assertNotIn("invalid position", line)
+
+    async def result(self, board, timeout=5):
+        lines = await self.until("bestmove", timeout)
+        move = lines[-1].split()[1]
+        if board.legal_moves:
+            self.assertIn(chess.Move.from_uci(move), board.legal_moves)
+        else:
+            self.assertEqual(move, "0000")
+        return move, [line for line in lines if line.startswith("info depth ")]
+
+    async def go(self, board, limit, timeout=5):
+        self.send(f"position fen {board.fen()}\ngo {limit}")
+        return await self.result(board, timeout)
+
+    async def test_forced_selfmates(self):
+        for fen, win, forced in SELFMATES:
+            with self.subTest(fen=fen):
+                board = chess.Board(fen)
+                self.assertTrue(board.is_valid())
+                self.assertEqual(forced_selfmates(board), {win: [forced]})
+                move, info = await self.go(board, "depth 2")
+                self.assertEqual(move, win)
+                self.assertIn("score mate 1 ", info[-1])
+
+                board.push_uci(win)
+                move, info = await self.go(board, "depth 2")
+                self.assertEqual(move, forced)
+                self.assertIn("score mate -1 ", info[-1])
+                board.push_uci(forced)
+                self.assertTrue(board.is_checkmate())
+                await self.go(board, "depth 2")
+
+    async def test_exact_two(self):
+        board = chess.Board("8/8/1Q6/2n5/k7/2b5/NR6/KB6 w - - 0 1")
+        self.assertEqual(forced_selfmates(board), {})
+
+        def wins(remaining):
+            if board.is_checkmate():
+                return board.turn == chess.WHITE
+            replies = list(board.legal_moves)
+            if not remaining or not replies:
+                return False
+            return (any if board.turn == chess.WHITE else all)(
+                child(move, remaining) for move in replies
+            )
+
+        def child(move, remaining):
+            board.push(move)
+            try:
+                return wins(remaining - 1)
+            finally:
+                board.pop()
+
+        self.assertEqual([m.uci() for m in list(board.legal_moves) if child(m, 4)], ["b6b5"])
+        best, info = await self.go(board, "mate 2")
+        self.assertEqual(best, "b6b5")
+        self.assertIn("score mate 2 ", info[-1])
+
+    async def test_three_piece_invariant(self):
+        self.send("audit3")
+        # Independent count of available extra-piece squares, excluding
+        # checks on the bare king, overlapping pieces and back-rank pawns.
+        counts = [163328, 205496, 193284, 175168, 144508]
+        lines = await self.until("positions", timeout=15)
+        self.assertEqual(lines, [f"positions {sum(counts)}"])
+
+    async def test_avoid_giving_mate(self):
+        board = chess.Board("7k/8/5KQ1/8/8/8/8/8 w - - 0 1")
+        for side in (board, board.mirror()):
+            with self.subTest(fen=side.fen()):
+                self.assertIn("Qg7#" if side.turn else "Qg2#", [side.san(m) for m in side.legal_moves])
+                move, _ = await self.go(side, "depth 2")
+                side.push_uci(move)
+                self.assertFalse(side.is_checkmate())
+
+    async def test_stalemate(self):
+        board = chess.Board("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")
+        self.assertTrue(board.is_stalemate())
+        await self.go(board, "depth 2")
+
+    async def test_limits(self):
+        board = chess.Board()
+        _, info = await self.go(board, "depth 2")
+        self.assertEqual(info[-1].split()[2], "2")
+        await self.go(board, "nodes 1")  # fallback before a full iteration
+        _, info = await self.go(board, "nodes 128", timeout=2)
+        self.assertTrue(info)
+        for line in info:
+            fields = line.split()
+            self.assertLessEqual(int(fields[fields.index("nodes") + 1]), 128)
+        await self.go(board, "movetime 30", timeout=2)
+        board.push_uci("e2e4")
+        await self.go(board, "wtime 60000 btime 500 winc 100 binc 5 movestogo 20", timeout=2)
+
+    async def test_batched_stop(self):
+        self.send("position startpos\ngo infinite\nstop\nisready")
+        await self.result(chess.Board(), timeout=2)
+        await self.until("readyok")
+
+    async def test_isready_during_infinite(self):
+        self.send("position startpos\ngo infinite")
+        await self.until("info depth")
+        self.send("isready")
+        await self.until("readyok", timeout=2)
+        self.send("stop")
+        await self.result(chess.Board(), timeout=2)
+
+    async def test_stop_infinite(self):
+        self.send("position startpos\ngo infinite")
+        await self.until("info depth")
+        self.send("stop")
+        await self.result(chess.Board(), timeout=2)
+        self.send("isready")
+        await self.until("readyok")  # rejects a second bestmove before the barrier
+
+
+if __name__ == "__main__":
+    unittest.main()

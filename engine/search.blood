@@ -1,0 +1,258 @@
+namespace rookweft
+
+const WIN: i32 = 30000
+const INF: i32 = 31000
+const MAX_PLY: u64 = 96
+
+@derive(Copy)
+struct Entry {
+    hash: u64 = 0
+    context: u64 = 0
+    best: u64 = 0
+    score: i32 = 0
+    depth: i32 = 0
+    bound: u64 = 0
+}
+
+struct Search {
+    net: Network = Network {}
+    table: Vec<Entry>
+    line: [u64; 224] = [0u64; 224]
+    offset: u64 = 0
+    killers: [u64; 96] = [0u64; 96]
+    history: [i32; 8192] = [0i32; 8192]
+    nodes: u64 = 0
+    limit: u64 = 0
+    deadline: u64 = 0
+    aborted: bool = false
+    interactive: bool = true
+    choice: u64 = 0
+    reduced: bool = true
+}
+
+fn new_search(mb: u64) -> Search {
+    Search { table: Vec.filled<Entry>(mb * 32768, Entry {}) }
+}
+
+fn exhausted(s: Search, mut bus: Input) -> bool needs { std.os.Libc, WinPipe, std.sys.Stdio } {
+    if s.limit != 0 && s.nodes >= s.limit { return true }
+    if (s.nodes & 255) != 0 { return false }
+    if s.deadline != 0 && std.perf.now_ns() >= s.deadline { return true }
+    s.interactive && (s.nodes & 2047) == 0 && stop_requested(mut bus, false)
+}
+
+fn dead(p: Board) -> bool {
+    if (p.piece[PAWN] | p.piece[QUEEN] | p.piece[ROOK]) != 0 { return false }
+    if p.piece[KNIGHT] != 0 { return (p.piece[KNIGHT] | p.piece[BISHOP]).popcount() == 1 }
+    let dark = 0xaa55aa55aa55aa55u64
+    (p.piece[BISHOP] & dark) == 0 || (p.piece[BISHOP] & ~dark) == 0
+}
+
+fn repeated(s: Search, ply: u64, half: u64, hash: u64) -> bool {
+    let end = s.offset + ply
+    let n = std.num.min(half, end)
+    let seen = 0u64
+    let distance = 4u64
+    while distance <= n {
+        if s.line[end - distance] == hash {
+            seen += 1
+            if seen >= 2 { return true }
+        }
+        distance += 2
+    }
+    false
+}
+
+@inline
+fn any_legal(p: Board) -> bool {
+    let moves = Moves {}
+    generate(p, mut moves)
+    for i in 0..moves.n {
+        if !checked(play(p, moves.items[i]), p.turn) { return true }
+    }
+    false
+}
+
+@inline
+fn rank_move(s: Search, p: Board, m: u64, tt: u64, ply: u64) -> i32 {
+    if m == tt { return 2000000 }
+    if promotion(m) != 0 { return 900000 + promotion(m).to_i32() * 1000 }
+    if victim(m) != 0 { return 500000 + victim(m).to_i32() * 5000 - mover(m).to_i32() * 50 }
+    if m == s.killers[ply] { return 400000 }
+    s.history[p.turn * 4096 + (m & 4095)]
+}
+
+fn reward(mut s: Search, p: Board, ply: u64, depth: i32, m: u64) {
+    if victim(m) != 0 { return }
+    s.killers[ply] = m
+    let slot = p.turn * 4096 + (m & 4095)
+    let bonus = std.num.min(depth * depth, 500i32)
+    let old = s.history[slot]
+    s.history[slot] = old + bonus - (old * bonus / 16000)
+}
+
+fn relative(score: i32, ply: i32) -> i32 {
+    if score > WIN - 500 { return score + ply }
+    if score < 500 - WIN { return score - ply }
+    score
+}
+
+@overflow(wrap)
+fn next_context(prev: u64, hash: u64) -> u64 {
+    (prev ^ (prev >> 31) ^ hash) * 0xc6ac7423b5171b05
+}
+
+// A score is always for the side about to move. Being in check with no
+// response scores positively. There is no stand-pat in forced zugzwang.
+fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i32, high: i32,
+          extensions: u64, past: u64) -> i32 needs { std.os.Libc, WinPipe, std.sys.Stdio } {
+    if exhausted(s, mut bus) {
+        s.aborted = true
+        return 0
+    }
+    s.nodes += 1
+    let in_check = checked(p, p.turn)
+    let hash = key(p)
+    let draw = p.half >= 100 || dead(p) || repeated(s, ply, p.half, hash)
+    if draw || ply >= MAX_PLY - 1 || (depth <= 0 && (!in_check || extensions == 0)) {
+        if !any_legal(p) { return if in_check { WIN - ply.to_i32() } else { 0 } }
+        if draw { return 0 }
+        return evaluate(p, s.net)
+    }
+    let extend = in_check && extensions != 0
+    let d = if extend { depth + 1 } else { depth }
+    let left = if extend { extensions - 1 } else { extensions }
+    let idx = hash % s.table.len()
+    let tt = s.table[idx]
+    let hint = if tt.hash == hash { tt.best } else { 0u64 }
+    let context = if p.half == 0 { 0u64 } else { past }
+    let mode = if s.reduced { bit(63) } else { 0u64 }
+    let signature = context ^ (p.half << 48) ^ (left << 58) ^ mode
+    if ply > 0 && hint != 0 && tt.depth >= d && tt.context == signature {
+        let value = relative(tt.score, -ply.to_i32())
+        if tt.bound == 1 || (tt.bound == 2 && value >= high) || (tt.bound == 3 && value <= low) { return value }
+    }
+    s.line[s.offset + ply] = hash
+    let next = next_context(context, hash)
+    let moves = Moves {}
+    generate(p, mut moves)
+    let order = [0i32; 256]
+    for i in 0..moves.n { order[i] = rank_move(s, p, moves.items[i], hint, ply) }
+    let alpha = low
+    let best = -INF
+    let pick = 0u64
+    let tried = 0u64
+    for i in 0..moves.n {
+        let top = i
+        for j in (i + 1)..moves.n {
+            if order[j] > order[top] { top = j }
+        }
+        let m = moves.items[top]
+        order[top] = order[i]
+        moves.items[top] = moves.items[i]
+        let q = play(p, m)
+        if checked(q, p.turn) { continue }
+        let score = 0i32
+        if tried == 0 {
+            score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
+        } else {
+            let quiet = victim(m) == 0 && promotion(m) == 0
+            let reduce = s.reduced && tried >= 5 && d >= 3 && !in_check && quiet
+                         && !checked(q, q.turn) && m != s.killers[ply] && alpha > -WIN + 500
+            let cut = if reduce { if tried > 14 && d >= 5 { 2i32 } else { 1i32 } } else { 0i32 }
+            score = -search(mut s, mut bus, q, d - 1 - cut, ply + 1, -alpha - 1, -alpha, left, next)
+            if !s.aborted && score > alpha && (reduce || score < high) {
+                score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
+            }
+        }
+        if s.aborted { return 0 }
+        tried += 1
+        if score > best {
+            pick = m
+            best = score
+            if ply == 0 { s.choice = m }
+        }
+        if score > alpha { alpha = score }
+        if alpha >= high {
+            reward(mut s, p, ply, d, m)
+            break
+        }
+    }
+    if tried == 0 { return if in_check { WIN - ply.to_i32() } else { 0 } }
+    let bound = if best >= high { 2u64 } else if best <= low { 3u64 } else { 1u64 }
+    s.table[idx] = Entry { hash, context: signature, best: pick, score: relative(best, ply.to_i32()), depth: d, bound }
+    best
+}
+
+@derive(Copy)
+struct Limits {
+    depth: i32 = 64
+    nodes: u64 = 0
+    soft_ms: u64 = 0
+    hard_ms: u64 = 0
+    checks: u64 = 2
+    exact: bool = false
+}
+
+@derive(Copy)
+struct Choice {
+    best: u64 = 0
+    score: i32 = 0
+    depth: i32 = 0
+}
+
+fn first_legal(p: Board) -> u64 {
+    let moves = Moves {}
+    generate(p, mut moves)
+    for i in 0..moves.n {
+        let m = moves.items[i]
+        if !checked(play(p, m), p.turn) { return m }
+    }
+    0
+}
+
+fn prepare(mut s: Search, game: Game) -> u64 {
+    s.offset = std.num.min(100u64, game.history.len())
+    let past = 0u64
+    for i in 0..s.offset {
+        let h = game.history[game.history.len() - s.offset + i]
+        s.line[i] = h
+        past = next_context(past, h)
+    }
+    past
+}
+
+fn info(c: Choice, elapsed: u64, nodes: u64) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let score = if c.score > WIN - 500 { "mate ${(WIN - c.score + 1) / 2}" }
+        else if c.score < 500 - WIN { "mate ${-(WIN + c.score + 1) / 2}" }
+        else { "cp ${c.score}" }
+    let nps = nodes * 1000 / std.num.max(1u64, elapsed)
+    send("info depth ${c.depth} score $score nodes $nodes time $elapsed nps $nps pv ${notation(c.best)}")?
+}
+
+fn think(mut s: Search, mut bus: Input, game: Game, limits: Limits, report: bool) -> Choice
+    needs { std.os.Libc, WinPipe, std.sys.Stdio } fails { std.sys.IoError } {
+    let start = std.perf.now_ns()
+    s.nodes = 0
+    s.limit = limits.nodes
+    s.reduced = !limits.exact
+    s.deadline = if limits.hard_ms > 0 { start + limits.hard_ms * 1000000 } else { 0u64 }
+    s.choice = 0
+    s.aborted = false
+    let past = prepare(mut s, game)
+    let answer = Choice { best: first_legal(game.board) }
+    if answer.best == 0 { return answer }
+    let d = 1i32
+    while d <= limits.depth {
+        let value = search(mut s, mut bus, game.board, d, 0, -INF, INF, limits.checks, past)
+        if s.aborted { break }
+        if s.choice == 0 { break }
+        answer = Choice { best: s.choice, score: value, depth: d }
+        let elapsed = (std.perf.now_ns() - start) / 1000000
+        if report { info(answer, elapsed, s.nodes)? }
+        if value > WIN - 500 || value < 500 - WIN { break }
+        if limits.soft_ms > 0 && elapsed >= limits.soft_ms { break }
+        d += 1
+    }
+    answer
+}

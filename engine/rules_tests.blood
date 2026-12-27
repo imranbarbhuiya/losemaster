@@ -1,0 +1,61 @@
+namespace rookweft
+
+test "ep does not split repetition when the capturing pawn is pinned" {
+    let a = parse_fen("4k3/8/8/r4pPK/8/8/8/8 w - f6 0 2") ?? Board {}
+    let b = parse_fen("4k3/8/8/r4pPK/8/8/8/8 w - - 4 12") ?? Board {}
+    assert a.ep != 0
+    assert resolve(a, "g5f6") == 0
+    assert key(a) == key(b)
+    let c = parse_fen("4k3/8/8/5pPK/8/8/8/8 w - f6 0 2") ?? Board {}
+    let d = parse_fen("4k3/8/8/5pPK/8/8/8/8 w - - 0 2") ?? Board {}
+    assert resolve(c, "g5f6") != 0
+    assert key(c) != key(d)
+}
+
+test "identity distinguishes side, pieces on high ranks and castling" {
+    let a = parse_fen("4k1rn/8/8/8/8/8/8/4K2R w K - 0 1") ?? Board {}
+    let b = parse_fen("4k1nr/8/8/8/8/8/8/4K2R w K - 0 1") ?? Board {}
+    let c = a
+    c.rights = 0
+    let d = a
+    d.turn = 1
+    assert a.rights == 1
+    assert key(a) != key(b)
+    assert key(a) != key(c)
+    assert key(a) != key(d)
+}
+
+test "misere legal moves include the compulsory mate" {
+    let p = parse_fen("8/8/6Q1/8/8/8/PP6/K1k1r3 w - - 0 1") ?? Board {}
+    let key_move = resolve(p, "g6c2")
+    assert key_move != 0
+    let q = play(p, key_move)
+    assert legal(q) == "moves c1c2"
+    let mate = play(q, resolve(q, "c1c2"))
+    assert checked(mate, 0)
+    assert !any_legal(mate)
+}
+
+test "receiving mate wins and giving mate loses" {
+    provide { std.sys.Host, std.os.Libc, WinPipe } {
+        let p = parse_fen("8/8/6Q1/8/8/8/PP6/K1k1r3 w - - 0 1") ?? Board {}
+        let q = play(p, resolve(p, "g6c2"))
+        let s = Search { table: Vec.filled<Entry>(64, Entry {}), interactive: false }
+        let bus = Input {}
+        let score = search(mut s, mut bus, q, 1, 0, -INF, INF, 0, 0)
+        assert score == 1 - WIN
+        assert notation(s.choice) == "c1c2"
+        let goal = search(mut s, mut bus, p, 2, 0, -INF, INF, 0, 0)
+        assert goal == WIN - 2
+        assert notation(s.choice) == "g6c2"
+    }
+}
+
+test "a repeated position needs two earlier occurrences" {
+    let state = Search { table: [], offset: 8 }
+    state.line[0] = 123
+    state.line[4] = 123
+    assert repeated(state, 0, 8, 123)
+    assert !repeated(state, 0, 7, 123)
+    assert !repeated(state, 1, 9, 123)
+}

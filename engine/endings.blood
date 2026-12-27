@@ -1,0 +1,44 @@
+namespace rookweft
+
+// With a bare king, the only live question is whether the other side
+// can be compelled to deliver mate. A king alone cannot check legally.
+// Exhaust every K+X v K configuration to check the following invariant:
+// on the stronger side's turn, if any move exists, some move avoids
+// giving mate. The successor is still in this set, a draw, or K v K.
+// This includes K+P v K transitions to all four promotion pieces.
+fn audit_endings() -> u64 {
+    let count = 0u64
+    for k in PAWN..=QUEEN {
+        for a in 0u64..64 {
+            let us = bit(a)
+            for b in 0u64..64 {
+                let them = bit(b)
+                if (them & (king(us) | us)) != 0 { continue }
+                for x in 0u64..64 {
+                    let extra = bit(x)
+                    if (extra & (us | them)) != 0 || (k == PAWN && (extra & BACK) != 0) { continue }
+                    let p = Board {}
+                    p.side[0] = us | extra
+                    p.side[1] = them
+                    p.piece[KING] = us | them
+                    p.piece[k] = extra
+                    if checked(p, 1) { continue }
+                    count += 1
+                    let moves = Moves {}
+                    generate(p, mut moves)
+                    let can_move = false
+                    let safe = for i in 0..moves.n {
+                        let q = play(p, moves.items[i])
+                        if checked(q, 0) { continue }
+                        can_move = true
+                        if !checked(q, 1) || any_legal(q) {
+                            break true
+                        }
+                    } else { false }
+                    if can_move && !safe { return 0 }
+                }
+            }
+        }
+    }
+    count
+}

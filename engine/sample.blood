@@ -1,0 +1,82 @@
+namespace rookweft
+
+// Generate training games locally. This xorshift stream is for reproducing
+// opening exploration and move noise across runs on different machines.
+@overflow(wrap)
+fn draw_number(mut seed: u64, n: u64) -> u64 {
+    seed ^= seed << 13
+    seed ^= seed >> 7
+    seed ^= seed << 17
+    seed % n
+}
+
+fn exploration(p: Board, mut seed: u64) -> u64 {
+    let moves = Moves {}
+    generate(p, mut moves)
+    let legal_count = 0u64
+    let choice = 0u64
+    for i in 0..moves.n {
+        let m = moves.items[i]
+        if !checked(play(p, m), p.turn) {
+            legal_count += 1
+            if draw_number(mut seed, legal_count) == 0 { choice = m }
+        }
+    }
+    choice
+}
+
+fn record(mut text: str, p: Board, score: i32) {
+    let a = control(p, p.turn)
+    let b = control(p, p.turn ^ 1)
+    let us = describe(p, p.turn, a, b)
+    let them = describe(p, p.turn ^ 1, b, a)
+    text.push("${p.turn} $score")
+    for v in us.x { text.push(" $v") }
+    for v in them.x { text.push(" $v") }
+    text.push("\n")
+}
+
+fn samples(games: u64, nodes: u64, initial: u64)
+    needs { std.os.Libc, WinPipe, std.sys.Stdio } fails { std.sys.IoError } {
+    let seed = initial | 1
+    let bus = Input {}
+    let s = new_search(2)
+    s.interactive = false
+    let limits = Limits { depth: 6, nodes, checks: 1 }
+    for g in 0..games {
+        let game = Game { board: parse_fen(START) ?? Board {} }
+        let text = ""
+        let outcome = 0i32
+        let skip = 4 + draw_number(mut seed, 44)
+        let noise = 2 + draw_number(mut seed, 14)
+        for ply in 0u64..180 {
+            let p = game.board
+            let hash = key(p)
+            let _ = prepare(mut s, game)
+            if p.half >= 100 || dead(p) || repeated(s, 0, p.half, hash) { break }
+            let m = 0u64
+            if ply < skip {
+                m = exploration(p, mut seed)
+            } else {
+                let result = think(mut s, mut bus, game, limits, false)?
+                m = result.best
+                if m != 0 {
+                    record(mut text, p, result.score)
+                    if result.score < WIN - 500 && result.score > 500 - WIN
+                        && draw_number(mut seed, 100) < noise { m = exploration(p, mut seed) }
+                }
+            }
+            if m == 0 {
+                if checked(p, p.turn) {
+                    outcome = if p.turn == 0 { 1 } else { -1 }
+                }
+                break
+            }
+            game.history.push(hash)
+            game.board = play(p, m)
+            if game.board.half == 0 { game.history.clear() }
+        }
+        text.push("end $g $outcome")
+        send(text)?
+    }
+}

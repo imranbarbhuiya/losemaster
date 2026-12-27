@@ -1,0 +1,263 @@
+namespace rookweft
+
+// a1 = 0, h8 = 63. Keep color and piece type as orthogonal bitboards.
+const PAWN: u64 = 1
+const KNIGHT: u64 = 2
+const BISHOP: u64 = 3
+const ROOK: u64 = 4
+const QUEEN: u64 = 5
+const KING: u64 = 6
+const FILE_A: u64 = 0x0101010101010101
+const FILE_H: u64 = 0x8080808080808080
+const BACK: u64 = 0xff000000000000ff
+const START: str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+@derive(Copy)
+struct Board {
+    side: [u64; 2] = [0u64; 2]
+    piece: [u64; 7] = [0u64; 7]
+    turn: u64 = 0
+    rights: u64 = 0
+    ep: u64 = 0
+    half: u64 = 0
+}
+
+@inline(always)
+fn bit(sq: u64) -> u64 { 1u64 << sq }
+
+@inline(always)
+fn pop(mut bits: u64) -> u64 {
+    let sq = bits.trailing_zeros()
+    bits &= bits - 1
+    sq
+}
+
+@inline(always)
+fn east(b: u64) -> u64 { (b << 1) & ~FILE_A }
+@inline(always)
+fn west(b: u64) -> u64 { (b >> 1) & ~FILE_H }
+@inline(always)
+fn adjacent(b: u64) -> u64 { east(b) | west(b) }
+
+@inline(always)
+fn king(b: u64) -> u64 {
+    let sides = adjacent(b)
+    sides | ((sides | b) << 8) | ((sides | b) >> 8)
+}
+
+@inline(always)
+fn knight(b: u64) -> u64 {
+    let one = adjacent(b)
+    let two = east(east(b)) | west(west(b))
+    (one << 16) | (one >> 16) | (two << 8) | (two >> 8)
+}
+
+@inline(always)
+fn pawn_hits(b: u64, color: u64) -> u64 {
+    if color == 0 { adjacent(b) << 8 } else { adjacent(b) >> 8 }
+}
+
+// Parallel prefix fill. Mask invalid files from the empty squares before
+// doubling the reach, then include the first occupied square on each ray.
+@inline(always)
+fn ray_up(b: u64, free: u64, step: u64, mask: u64) -> u64 {
+    let empty = free & mask
+    let reach = b | ((b << step) & empty)
+    empty &= empty << step
+    reach |= (reach << (step * 2)) & empty
+    empty &= empty << (step * 2)
+    reach |= (reach << (step * 4)) & empty
+    (reach << step) & mask
+}
+
+@inline(always)
+fn ray_down(b: u64, free: u64, step: u64, mask: u64) -> u64 {
+    let empty = free & mask
+    let reach = b | ((b >> step) & empty)
+    empty &= empty >> step
+    reach |= (reach >> (step * 2)) & empty
+    empty &= empty >> (step * 2)
+    reach |= (reach >> (step * 4)) & empty
+    (reach >> step) & mask
+}
+
+@inline(always)
+fn diagonal(b: u64, free: u64) -> u64 {
+    ray_up(b, free, 9, ~FILE_A) | ray_down(b, free, 9, ~FILE_H)
+    | ray_up(b, free, 7, ~FILE_H) | ray_down(b, free, 7, ~FILE_A)
+}
+
+@inline(always)
+fn straight(b: u64, free: u64) -> u64 {
+    ray_up(b, free, 8, ~0u64) | ray_down(b, free, 8, ~0u64)
+    | ray_up(b, free, 1, ~FILE_A) | ray_down(b, free, 1, ~FILE_H)
+}
+
+@inline
+fn attacked(p: Board, target: u64, by: u64) -> bool {
+    let them = p.side[by]
+    if ((pawn_hits(target, by ^ 1) & p.piece[PAWN])
+        | (knight(target) & p.piece[KNIGHT])
+        | (king(target) & p.piece[KING])) & them != 0 { return true }
+    let free = ~(p.side[0] | p.side[1])
+    (diagonal(target, free) & (p.piece[BISHOP] | p.piece[QUEEN]) & them) != 0
+    || (straight(target, free) & (p.piece[ROOK] | p.piece[QUEEN]) & them) != 0
+}
+
+@inline
+fn checked(p: Board, color: u64) -> bool {
+    attacked(p, p.side[color] & p.piece[KING], color ^ 1)
+}
+
+@inline
+fn kind(p: Board, square: u64) -> u64 {
+    if (p.piece[PAWN] & square) != 0 { return PAWN }
+    if (p.piece[KNIGHT] & square) != 0 { return KNIGHT }
+    if (p.piece[BISHOP] & square) != 0 { return BISHOP }
+    if (p.piece[ROOK] & square) != 0 { return ROOK }
+    if (p.piece[QUEEN] & square) != 0 { return QUEEN }
+    if (p.piece[KING] & square) != 0 { return KING }
+    0
+}
+
+// Moves pack source, destination, piece, promotion and victim into 21 bits.
+@inline(always)
+fn src(m: u64) -> u64 { m & 63 }
+@inline(always)
+fn dst(m: u64) -> u64 { (m >> 6) & 63 }
+@inline(always)
+fn mover(m: u64) -> u64 { (m >> 12) & 7 }
+@inline(always)
+fn promotion(m: u64) -> u64 { (m >> 15) & 7 }
+@inline(always)
+fn victim(m: u64) -> u64 { m >> 18 }
+
+struct Moves {
+    items: [u64; 256] = [0u64; 256]
+    n: u64 = 0
+}
+
+@inline
+fn push(mut list: Moves, m: u64) {
+    list.items[list.n] = m
+    list.n += 1
+}
+
+@inline
+fn targets(p: Board, mut list: Moves, sq: u64, k: u64, dest: u64) {
+    let bits = dest
+    while bits != 0 {
+        let to = pop(mut bits)
+        let b = bit(to)
+        let captured = if (b & p.side[p.turn ^ 1]) != 0 { kind(p, b) }
+            else if k == PAWN && b == p.ep { PAWN } else { 0u64 }
+        let m = sq | (to << 6) | (k << 12) | (captured << 18)
+        if k == PAWN && (b & BACK) != 0 {
+            for piece in KNIGHT..=QUEEN { push(mut list, m | (piece << 15)) }
+        } else { push(mut list, m) }
+    }
+}
+
+fn generate(p: Board, mut list: Moves) {
+    list.n = 0
+    let us = p.side[p.turn]
+    let them = p.side[p.turn ^ 1]
+    let free = ~(us | them)
+    let pawns = p.piece[PAWN] & us
+    while pawns != 0 {
+        let sq = pop(mut pawns)
+        let b = bit(sq)
+        let dest = pawn_hits(b, p.turn) & (them | p.ep)
+        if p.turn == 0 {
+            let one = (b << 8) & free
+            dest |= one | ((one << 8) & free & 0xff000000u64)
+        } else {
+            let one = (b >> 8) & free
+            dest |= one | ((one >> 8) & free & 0xff00000000u64)
+        }
+        targets(p, mut list, sq, PAWN, dest)
+    }
+    for k in KNIGHT..=KING {
+        let group = p.piece[k] & us
+        while group != 0 {
+            let sq = pop(mut group)
+            let b = bit(sq)
+            let dest = match k {
+                2 => knight(b),
+                3 => diagonal(b, free),
+                4 => straight(b, free),
+                5 => straight(b, free) | diagonal(b, free),
+                _ => king(b),
+            }
+            targets(p, mut list, sq, k, dest & ~us)
+        }
+    }
+    let rights = (p.rights >> (2 * p.turn)) & 3
+    if rights == 0 { return }
+    let base = 56 * p.turn
+    if (p.piece[KING] & us & bit(base + 4)) == 0 || checked(p, p.turn) { return }
+    let rooks = (p.piece[ROOK] & us) >> base
+    let vacant = free >> base
+    if (rights & 1) != 0 && (rooks & 128) != 0 && (vacant & 96) == 96
+        && !attacked(p, bit(base + 5), p.turn ^ 1) {
+        targets(p, mut list, base + 4, KING, bit(base + 6))
+    }
+    if (rights & 2) != 0 && (rooks & 1) != 0 && (vacant & 14) == 14
+        && !attacked(p, bit(base + 3), p.turn ^ 1) {
+        targets(p, mut list, base + 4, KING, bit(base + 2))
+    }
+}
+
+@inline
+fn play(p: Board, m: u64) -> Board {
+    let q = p
+    let side = p.turn
+    let a = bit(src(m))
+    let b = bit(dst(m))
+    let k = mover(m)
+    q.turn ^= 1
+    q.ep = 0
+    q.half = if k == PAWN || victim(m) != 0 { 0u64 } else { p.half + 1 }
+    if victim(m) != 0 {
+        let taken = if k == PAWN && b == p.ep { bit(dst(m) ^ 8) } else { b }
+        q.side[q.turn] ^= taken
+        q.piece[victim(m)] ^= taken
+    }
+    q.side[side] ^= a | b
+    q.piece[k] ^= a
+    let end = if promotion(m) == 0 { k } else { promotion(m) }
+    q.piece[end] |= b
+    if k == PAWN && (src(m) ^ dst(m)) == 16 {
+        let ep = bit((src(m) + dst(m)) / 2)
+        if (pawn_hits(ep, side) & q.side[q.turn] & q.piece[PAWN]) != 0 { q.ep = ep }
+    }
+    if k == KING {
+        q.rights &= ~(3u64 << (side * 2))
+        if src(m) + 2 == dst(m) || dst(m) + 2 == src(m) {
+            let rook = (if src(m) < dst(m) { 160u64 } else { 9u64 }) << (56 * side)
+            q.side[side] ^= rook
+            q.piece[ROOK] ^= rook
+        }
+    }
+    if q.rights != 0 {
+        if ((a | b) & bit(0)) != 0 { q.rights &= ~2u64 }
+        if ((a | b) & bit(7)) != 0 { q.rights &= ~1u64 }
+        if ((a | b) & bit(56)) != 0 { q.rights &= ~8u64 }
+        if ((a | b) & bit(63)) != 0 { q.rights &= ~4u64 }
+    }
+    q
+}
+
+fn perft(p: Board, depth: u64) -> u64 {
+    if depth == 0 { return 1 }
+    let moves = Moves {}
+    generate(p, mut moves)
+    let count = 0u64
+    for i in 0..moves.n {
+        let q = play(p, moves.items[i])
+        if !checked(q, p.turn) {
+            count += if depth == 1 { 1u64 } else { perft(q, depth - 1) }
+        }
+    }
+    count
+}

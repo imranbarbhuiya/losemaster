@@ -1,0 +1,39 @@
+namespace rookweft
+
+// 16 shared ReLU units on each side's 20 inputs, with a signed difference
+// at the output. All runtime arithmetic is integer. RW1 folds feature
+// normalization into the input weights, scaled by 512, and outputs CP * 16.
+@derive(Copy)
+struct Network {
+    param: [i32; 352] = [0i32; 352]
+    active: bool = false
+}
+
+fn read_network(path: str) -> Option<Network> needs { std.sys.Fs } {
+    let raw = std.sys.Fs.read_text(path) ?? ""
+    let tokens = raw.trim().split(" ")
+    if tokens.len() != 353 || tokens[0] != "RW1" { return .None }
+    let net = Network { active: true }
+    for i in 0u64..352 {
+        let x = std.num.parse_i64(tokens[i + 1]) ?? 32768i64
+        if x < -32767 || x > 32767 { return .None }
+        net.param[i] = x.to_i32()
+    }
+    .Some(net)
+}
+
+fn inference(net: Network, a: Features, b: Features) -> i32 {
+    let score = 0i64
+    for i in 0u64..16 {
+        let u = net.param[320 + i]
+        let v = u
+        for j in 0u64..20 {
+            let w = net.param[i * 20 + j]
+            u += a.x[j] * w
+            v += b.x[j] * w
+        }
+        let activation = std.num.max(0i32, u) - std.num.max(0i32, v)
+        score += activation.to_i64() * net.param[336 + i].to_i64()
+    }
+    std.num.clamp(score / 8192, -6000i64, 6000i64).to_i32()
+}

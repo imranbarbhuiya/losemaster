@@ -1,0 +1,105 @@
+namespace rookweft
+
+fn send(s: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$s\n")?
+}
+
+fn words(line: str) -> Vec<str> {
+    let tokens: Vec<str> = []
+    for w in line.replace("\t", " ").trim().split(" ") {
+        if !w.is_empty() { tokens.push(w.clone()) }
+    }
+    tokens
+}
+
+fn option(t: Vec<str>, label: str, fallback: u64) -> u64 {
+    for i in 1u64..t.len() {
+        if t[i] == label && i + 1 < t.len() { return number(t[i + 1]) }
+    }
+    fallback
+}
+
+fn budget(t: Vec<str>, side: u64) -> Limits {
+    let depth = std.num.clamp(option(t, "depth", 64), 1u64, 80u64)
+    let limits = Limits { nodes: option(t, "nodes", 0), depth: depth.to_i32() }
+    if t.contains("mate") {
+        // Each selfmate move includes the compulsory reply from the other
+        // player. Keep a uniform horizon and disable late move reductions.
+        limits.depth = 2 * std.num.clamp(option(t, "mate", 1), 1u64, 40u64).to_i32()
+        limits.checks = 0
+        limits.exact = true
+    }
+    if t.contains("movetime") {
+        limits.hard_ms = std.num.clamp(option(t, "movetime", 1), 1u64, 86400000u64)
+    } else if t.contains("wtime") || t.contains("btime") {
+        let time = std.num.min(option(t, if side == 0 { "wtime" } else { "btime" }, 1), 86400000u64)
+        let inc = std.num.min(option(t, if side == 0 { "winc" } else { "binc" }, 0), 86400000u64)
+        let left = std.num.clamp(option(t, "movestogo", 28), 1u64, 80u64)
+        let safe = std.num.max(1u64, time - std.num.min(time / 2, 40u64))
+        limits.soft_ms = std.num.max(1u64, std.num.min(safe, safe / left + inc * 3 / 4))
+        limits.hard_ms = std.num.min(safe, limits.soft_ms * 3)
+    }
+    limits
+}
+
+fn handshake() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    send("id name Rookweft 0.1 (Misere Chess)")?
+    send("id author Rookweft")?
+    send("option name Hash type spin default 16 min 1 max 256")?
+    send("option name Clear Hash type button")?
+    send("option name EvalFile type string default <empty>")?
+    send("uciok")?
+}
+
+fn run() needs { std.sys.Stdio, std.os.Libc, WinPipe, std.sys.Fs } fails { std.sys.IoError } {
+    let game = Game { board: parse_fen(START) ?? Board {} }
+    let network = Network {}
+    let state = new_search(16)
+    let bus = Input {}
+    while true {
+        if bus.head == bus.lines.len() {
+            if bus.ended { return }
+            receive(mut bus)
+            continue
+        }
+        let t = words(bus.lines[bus.head])
+        bus.head += 1
+        if t.is_empty() { continue }
+        if t[0] == "quit" { return }
+        if t[0] == "position" {
+            if position(t) is .Some(next) { game = move next }
+            else { send("info string invalid position")? }
+        } else if t[0] == "legal" { send(legal(game.board))? }
+        else if t[0] == "perft" && t.len() == 2 {
+            send("nodes ${perft(game.board, number(t[1]))}")?
+        } else if t[0] == "isready" { send("readyok")? }
+        else if t[0] == "sample" && t.len() == 4 {
+            samples(number(t[1]), number(t[2]), number(t[3]))?
+        }
+        else if t[0] == "audit3" { send("positions ${audit_endings()}")? }
+        else if t[0] == "uci" { handshake()? }
+        else if t[0] == "ucinewgame" || (t[0] == "setoption" && t.contains("Clear")) {
+            state = new_search(state.table.len() / 32768)
+        } else if t[0] == "setoption" && t.contains("Hash") {
+            state = new_search(std.num.clamp(option(t, "value", 16), 1u64, 256u64))
+        } else if t[0] == "setoption" && t.contains("EvalFile") && t.len() >= 5 {
+            let path = std.text.join(t.slice(4, t.len()), " ")
+            if path == "<empty>" { network = Network {} }
+            else if read_network(path) is .Some(net) { network = net }
+            else { send("info string invalid network $path")?; continue }
+            state = new_search(state.table.len() / 32768)
+        } else if t[0] == "go" {
+            state.net = network
+            let limits = budget(t, game.board.turn)
+            let result = think(mut state, mut bus, game, limits, true)?
+            if t.contains("infinite") && !state.aborted {
+                let _ = stop_requested(mut bus, true)
+            }
+            send("bestmove ${notation(result.best)}")?
+        } else if t[0] == "eval" { send("eval ${evaluate(game.board, network)}")? }
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.os.Libc, WinPipe } { run()? }
+}

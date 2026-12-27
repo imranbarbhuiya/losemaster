@@ -1,0 +1,5 @@
+# Independent rules oracle and UCI match runner
+chess==1.11.2
+# Training only
+numpy==2.3.5
+torch==2.9.1

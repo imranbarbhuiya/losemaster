@@ -1,0 +1,14 @@
+{
+  "games": 3000,
+  "decisive": 48,
+  "samples": 436334,
+  "train": 392663,
+  "validation": 43671,
+  "seed": 8741,
+  "epoch": 22,
+  "epochs": 24,
+  "float_mse": 0.020161546766757965,
+  "quantized_mse": 0.02019711583852768,
+  "data_sha256": "49b6b2cd13e425d601c1cad00f18f644c829a26a457c8ea0f8ff80cc46f9fe25",
+  "network_sha256": "f41c8c004fca1c62f959afdea664147d93d029b866153a075f62b602673c3d18"
+}

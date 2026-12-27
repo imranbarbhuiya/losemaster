@@ -1,0 +1,113 @@
+"""Runner tests use scripted moves only. Run from the repository root with unittest."""
+
+import argparse
+from contextlib import asynccontextmanager, redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import AsyncMock, Mock, patch
+
+import chess
+import chess.engine
+import chess.pgn
+
+from tools import match
+
+
+def position(line):
+    board = chess.Board()
+    for san in line.split():
+        board.push_san(san)
+    return board
+
+
+class Scoring(unittest.TestCase):
+    def test_suite(self):
+        boards = match.openings()
+        self.assertEqual(len(set(board.epd() for board in boards)), 128)
+        for board in boards:
+            self.assertTrue(board.is_valid())
+            self.assertIsNone(match.outcome(board))
+
+    def test_mate_and_draws(self):
+        mate = position("f3 e5 g4 Qh4#")
+        mate.halfmove_clock = 100
+        self.assertEqual(match.outcome(mate), ("0-1", "1-0", "checkmate"))
+        other = position("e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#")
+        self.assertEqual(match.outcome(other), ("1-0", "0-1", "checkmate"))
+        for fen, reason in [
+            ("7k/5K2/6Q1/8/8/8/8/8 b - - 0 1", "stalemate"),
+            ("7k/5K2/8/8/8/8/8/8 b - - 0 1", "insufficient"),
+            ("7k/8/8/8/8/8/5K2/Q7 b - - 100 51", "fifty_moves"),
+        ]:
+            self.assertEqual(match.outcome(chess.Board(fen)), (match.DRAW, match.DRAW, reason))
+
+    def test_actual_third_occurrence(self):
+        board = position("Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1")
+        self.assertTrue(board.can_claim_threefold_repetition())
+        self.assertIsNone(match.outcome(board))
+        board.push_san("Ng8")
+        self.assertEqual(match.outcome(board), (match.DRAW, match.DRAW, "repetition"))
+
+    def test_paired_stats(self):
+        stats = match.paired_stats([0, 2, 4] * 10)
+        self.assertEqual(stats["score_a"], 0.5)
+        self.assertEqual(stats["paired_p_two_sided"], 1.0)
+        self.assertAlmostEqual(stats["ci95"][1], 0.5 + 2.05 * (5 / (29 * 30)) ** 0.5)
+        self.assertEqual(match.paired_stats([4] * 6)["paired_p_two_sided"], 2 / 64)
+        self.assertLess(match.paired_stats([2] * 60)["ci95"][0], 0.5)
+
+
+class ScriptedPlay(unittest.IsolatedAsyncioTestCase):
+    async def test_move_overhead_and_options(self):
+        engine = Mock(configure=AsyncMock(), ping=AsyncMock(), quit=AsyncMock())
+        engine.options = {
+            "Move Overhead": chess.engine.Option("Move Overhead", "spin", 10, 0, 5000, None),
+            "Enabled": chess.engine.Option("Enabled", "check", True, None, None, None),
+        }
+        with patch.object(chess.engine, "popen_uci", AsyncMock(return_value=(Mock(), engine))):
+            async with match.player("example", ["Move Overhead=0", "Enabled=False"]):
+                engine.configure.assert_awaited_once_with({"Move Overhead": "0", "Enabled": False})
+
+    async def test_forfeit_is_a_loss(self):
+        limit = chess.engine.Limit(depth=2)
+        with redirect_stderr(StringIO()):
+            bad = Mock(play=AsyncMock(return_value=chess.engine.PlayResult(chess.Move.null(), None)))
+            self.assertEqual(await match.play(chess.Board(), {True: bad}, limit, 1),
+                             ("0-1", "0-1", "engine_error"))
+            slow = Mock(play=AsyncMock(side_effect=TimeoutError()))
+            self.assertEqual(await match.play(position("e4"), {False: slow}, limit, 1),
+                             ("1-0", "1-0", "timeout"))
+
+    async def test_pair_and_pgn(self):
+        @asynccontextmanager
+        async def fake_player(command, options):
+            async def move(board, limit):
+                self.assertGreater(limit.white_clock, 0)
+                self.assertGreater(limit.black_clock, 0)
+                return chess.engine.PlayResult(board.parse_san("Qh4#"), None)
+            yield Mock(play=move)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trial"
+            args = argparse.Namespace(a="new", b="old", a_option=[], b_option=[], out=str(path),
+                                      pairs=1, seed=1, clock=match.clock("5+0.01"), timeout=1)
+            with patch.object(match, "openings", return_value=[position("f3 e5 g4")]), \
+                    patch.object(match, "player", fake_player), redirect_stdout(StringIO()):
+                self.assertEqual(await match.match(args), 0)
+            summary = json.loads((path / "summary.json").read_text())
+            self.assertEqual(summary["wdl_a"], [1, 0, 1])
+            self.assertEqual(summary["reasons"], {"checkmate": 2})
+            with (path / "games.pgn").open() as f:
+                for white in ("A", "B"):
+                    game = chess.pgn.read_game(f)
+                    self.assertEqual(game.headers["White"], white)
+                    self.assertEqual(game.headers["Result"], "0-1")
+                    self.assertEqual(game.headers["MisereResult"], "1-0")
+                    self.assertTrue(game.end().board().is_checkmate())
+
+
+if __name__ == "__main__":
+    unittest.main()

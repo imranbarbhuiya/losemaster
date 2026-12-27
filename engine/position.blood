@@ -1,0 +1,157 @@
+namespace rookweft
+
+fn number(s: str) -> u64 {
+    std.num.parse_u64(s) ?? 0u64
+}
+
+fn parse_fen(s: str) -> Option<Board> {
+    let fields = s.split(" ")
+    if fields.len() < 4 { return .None }
+    let p = Board {}
+    let lines = fields[0].split("/")
+    if lines.len() != 8 { return .None }
+    for r in 0u64..8 {
+        let f = 0u64
+        let row = lines[7 - r]
+        for j in 0..row.len() {
+            let c = row.byte(j)
+            if c >= 49 && c <= 56 {
+                f += c.to_u64() - 48
+                continue
+            }
+            let k = match c | 32 {
+                112 => PAWN, 110 => KNIGHT, 98 => BISHOP,
+                114 => ROOK, 113 => QUEEN, 107 => KING,
+                _ => return .None,
+            }
+            if f >= 8 || (k == PAWN && (r == 0 || r == 7)) { return .None }
+            let b = bit(r * 8 + f)
+            p.piece[k] |= b
+            p.side[((c >> 5) & 1).to_u64()] |= b
+            f += 1
+        }
+        if f != 8 { return .None }
+    }
+    for color in 0u64..2 {
+        if (p.side[color] & p.piece[KING]).popcount() != 1
+            || p.side[color].popcount() > 16
+            || (p.side[color] & p.piece[PAWN]).popcount() > 8 { return .None }
+    }
+    if fields[1] == "b" { p.turn = 1 } else if fields[1] != "w" { return .None }
+    if checked(p, p.turn ^ 1) { return .None }
+    if fields[2].contains("K") { p.rights |= 1 }
+    if fields[2].contains("Q") { p.rights |= 2 }
+    if fields[2].contains("k") { p.rights |= 4 }
+    if fields[2].contains("q") { p.rights |= 8 }
+    let ep = fields[3]
+    if ep != "-" {
+        if ep.len() != 2 || ep.byte(0) < 97 || ep.byte(0) > 104
+            || ep.byte(1).to_u64() != 54 - 3 * p.turn { return .None }
+        let sq = ep.byte(0).to_u64() - 97 + (5 - 3 * p.turn) * 8
+        if (bit(sq) & (p.side[0] | p.side[1])) != 0
+            || (bit(sq ^ 8) & p.piece[PAWN] & p.side[p.turn ^ 1]) == 0 { return .None }
+        if (pawn_hits(bit(sq), p.turn ^ 1) & p.piece[PAWN] & p.side[p.turn]) != 0 {
+            p.ep = bit(sq)
+        }
+    }
+    if fields.len() >= 5 { p.half = std.num.min(number(fields[4]), 10000u64) }
+    .Some(p)
+}
+
+fn square_name(sq: u64) -> str {
+    let s = ""
+    s.push_byte((97 + (sq & 7)).to_u8())
+    s.push_byte((49 + ((sq >> 3) & 7)).to_u8())
+    s
+}
+
+fn notation(m: u64) -> str {
+    if m == 0 { return "0000" }
+    let s = square_name(src(m))
+    s.push(square_name(dst(m)))
+    s.push(match promotion(m) { 2 => "n", 3 => "b", 4 => "r", 5 => "q", _ => "" })
+    s
+}
+
+fn resolve(p: Board, text: str) -> u64 {
+    let moves = Moves {}
+    generate(p, mut moves)
+    for i in 0..moves.n {
+        let m = moves.items[i]
+        if notation(m) == text && !checked(play(p, m), p.turn) { return m }
+    }
+    0
+}
+
+fn legal(p: Board) -> str {
+    let line = "moves"
+    let moves = Moves {}
+    generate(p, mut moves)
+    for i in 0..moves.n {
+        let m = moves.items[i]
+        if !checked(play(p, m), p.turn) { line.push(" ${notation(m)}") }
+    }
+    line
+}
+
+// An en passant right only changes repetition identity if it can be used.
+fn usable_ep(p: Board) -> u64 {
+    if p.ep == 0 { return 0 }
+    let pawns = p.side[p.turn] & p.piece[PAWN] & pawn_hits(p.ep, p.turn ^ 1)
+    while pawns != 0 {
+        let m = pop(mut pawns) | (p.ep.trailing_zeros() << 6) | (PAWN << 12) | (PAWN << 18)
+        if !checked(play(p, m), p.turn) { return p.ep }
+    }
+    0
+}
+
+@inline(always)
+@overflow(wrap)
+fn stir(b: u64, seed: u64) -> u64 {
+    // Fold the high ranks down before multiplying. Otherwise swapping
+    // two types near h8 can leave a simple XOR of products unchanged.
+    (b ^ (b >> 29)) * seed
+}
+
+@overflow(wrap)
+fn key(p: Board) -> u64 {
+    let h = stir(p.side[0], 0x365982bcab30d651) ^ stir(p.side[1], 0x58fbd6a95873785b)
+    h ^= stir(p.piece[PAWN], 0xff3dab4279d51f2d) ^ stir(p.piece[KNIGHT], 0x26bf8e76d3519cd3)
+    h ^= stir(p.piece[BISHOP], 0x7abe14729c1e2db7) ^ stir(p.piece[ROOK], 0x3b7f863516274cd5)
+    h ^= stir(p.piece[QUEEN], 0x614887c5a364b391) ^ stir(p.piece[KING], 0xd6e4a748cc45db09)
+    h ^= (usable_ep(p) | (p.rights << 1) | p.turn) * 0xb5affa3814d75f83
+    h = (h ^ (h >> 29)) * 0xa749d814e6f34b6d
+    h ^ (h >> 33)
+}
+
+struct Game {
+    board: Board
+    history: Vec<u64> = []
+}
+
+fn position(tokens: Vec<str>) -> Option<Game> {
+    if tokens.len() < 2 { return .None }
+    let i = 2u64
+    let fen = ""
+    if tokens[1] == "startpos" { fen.push(START) }
+    else if tokens[1] == "fen" {
+        while i < tokens.len() && tokens[i] != "moves" {
+            if i > 2 { fen.push(" ") }
+            fen.push(tokens[i])
+            i += 1
+        }
+    } else { return .None }
+    let .Some(p) = parse_fen(fen) else { return .None }
+    let game = Game { board: p }
+    if i < tokens.len() && tokens[i] != "moves" { return .None }
+    i += 1
+    while i < tokens.len() {
+        let m = resolve(game.board, tokens[i])
+        if m == 0 { return .None }
+        game.history.push(key(game.board))
+        game.board = play(game.board, m)
+        if game.board.half == 0 { game.history.clear() }
+        i += 1
+    }
+    .Some(move game)
+}

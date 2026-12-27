@@ -1,0 +1,74 @@
+namespace rookweft
+
+// A poll covers bytes still in the OS pipe. Multiple commands can also
+// arrive in the same read, so search and the main loop share this queue.
+struct Input {
+    lines: Vec<str> = []
+    head: u64 = 0
+    tail: std.bytes.Bytes = std.bytes.Bytes.new()
+    ended: bool = false
+}
+
+fn receive(mut bus: Input) needs { std.sys.Stdio } {
+    let buf = std.bytes.Bytes.new()
+    let n = std.sys.Stdio.read_in(mut buf) ?? 0u64
+    if n == 0 { bus.ended = true }
+    if bus.head == bus.lines.len() {
+        bus.lines.clear()
+        bus.head = 0
+    }
+    for c in buf.view_of() {
+        if c != 10 {
+            bus.tail.push_byte(c)
+        } else {
+            let text = bus.tail.to_str() ?? ""
+            bus.lines.push(text.trim())
+            bus.tail.clear()
+        }
+    }
+    if bus.ended && !bus.tail.is_empty() { bus.lines.push(bus.tail.to_str() ?? "") }
+}
+
+fn stop_requested(mut bus: Input, wait: bool) -> bool needs { std.os.Libc, WinPipe, std.sys.Stdio } {
+    while true {
+        while bus.head < bus.lines.len() {
+            let text = bus.lines[bus.head]
+            if text == "stop" {
+                bus.head += 1
+                return true
+            }
+            if text == "quit" { return true }
+            if text == "isready" {
+                if (try send("readyok")).is_err() { bus.ended = true; return true }
+            } else if !text.is_empty() { return wait }
+            bus.head += 1
+        }
+        if bus.ended { return true }
+        if !wait && !pending() { return false }
+        receive(mut bus)
+    }
+    false
+}
+
+@repr(transparent)
+struct Handle { priv addr: u64 }
+
+extern service WinPipe {
+    @target(os: "windows")
+    fn input(id: i32) -> Option<Handle> = "GetStdHandle"
+    @target(os: "windows")
+    fn peek(pipe: u64, data: Option<Handle>, size: u32, read: Option<Handle>,
+            mut available: u32, left: Option<Handle>) -> i32 = "PeekNamedPipe"
+}
+
+fn pending() -> bool needs { std.os.Libc, WinPipe } {
+    if std.os.target() is .Windows {
+        let .Some(handle) = WinPipe.input(-10) else { return false }
+        let available = 0u32
+        let ok = WinPipe.peek(handle.addr, .None, 0, .None, mut available, .None)
+        return ok != 0 && available > 0
+    }
+    let fds = std.os.poll_batch(0, std.os.POLLIN)
+    let n = std.os.Libc.poll(mut fds, std.ffi.CNfds.from_u64(1), 0) ?? 0i32
+    n > 0 && (fds.items[0].revents & std.os.POLLIN) != 0
+}

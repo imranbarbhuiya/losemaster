@@ -1,0 +1,61 @@
+namespace rookweft
+
+// In misère chess an immobilized king is a resource. Active pieces still
+// matter: checks and pins can take away every non-mating response.
+struct Features {
+    x: [i32; 20] = [0i32; 20]
+}
+
+@inline
+fn control(p: Board, color: u64) -> u64 {
+    let us = p.side[color]
+    let vacant = ~(us | (p.side[color ^ 1] & ~p.piece[KING]))
+    pawn_hits(us & p.piece[PAWN], color)
+    | knight(us & p.piece[KNIGHT]) | king(us & p.piece[KING])
+    | diagonal((p.piece[BISHOP] | p.piece[QUEEN]) & us, vacant)
+    | straight((p.piece[ROOK] | p.piece[QUEEN]) & us, vacant)
+}
+
+@inline
+fn describe(p: Board, color: u64, ours: u64, theirs: u64) -> Features {
+    let us = p.side[color]
+    let them = p.side[color ^ 1]
+    let k = us & p.piece[KING]
+    let ring = king(k)
+    let flights = (ring & ~us & ~theirs).popcount().to_i32()
+    let f = Features {}
+    for i in 0u64..5 { f.x[i] = (us & p.piece[i + 1]).popcount().to_i32() }
+    f.x[5] = (ours & ~us).popcount().to_i32()
+    f.x[6] = (ours & them & ~p.piece[PAWN]).popcount().to_i32()
+    f.x[7] = (ours & them & ~theirs).popcount().to_i32()
+    f.x[8] = flights
+    f.x[9] = if flights == 0 { 1 } else { 0 }
+    f.x[10] = if flights <= 1 { 1 } else { 0 }
+    f.x[11] = (ring & us).popcount().to_i32()
+    f.x[12] = (ring & us & p.piece[PAWN]).popcount().to_i32()
+    f.x[13] = (ring & theirs).popcount().to_i32()
+    f.x[14] = (ring & them & ~p.piece[KING]).popcount().to_i32()
+    f.x[15] = (ring & them & p.piece[PAWN]).popcount().to_i32()
+    f.x[16] = 8 - ring.popcount().to_i32()
+    f.x[17] = (knight(k) & theirs & ~us).popcount().to_i32()
+    f.x[18] = (us & p.piece[PAWN] & (if color == 0 { 0x00ff000000000000u64 } else { 0xff00u64 })).popcount().to_i32()
+    f.x[19] = (k & theirs).popcount().to_i32()
+    f
+}
+
+@inline
+fn prior(f: Features) -> i32 {
+    f.x[0] * 26 + f.x[1] * 100 + f.x[2] * 96 + f.x[3] * 145 + f.x[4] * 270
+    + f.x[5] * 3 + f.x[6] * 6 + f.x[7] * 10
+    - f.x[8] * 15 + f.x[9] * 80 + f.x[10] * 32 + f.x[12] * 9
+    + f.x[13] * 8 + f.x[15] * 12 + f.x[16] * 9 + f.x[18] * 47
+}
+
+fn evaluate(p: Board, net: Network) -> i32 {
+    let us = control(p, p.turn)
+    let them = control(p, p.turn ^ 1)
+    let a = describe(p, p.turn, us, them)
+    let b = describe(p, p.turn ^ 1, them, us)
+    if net.active { return inference(net, a, b) }
+    prior(a) - prior(b)
+}
