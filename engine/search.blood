@@ -91,6 +91,16 @@ fn reward(mut s: Search, p: Board, ply: u64, depth: i32, m: u64) {
     s.history[slot] = old + bonus - (old * bonus / 16000)
 }
 
+@inline
+fn worth(k: u64) -> i32 {
+    match k { 1 => 100, 2 => 325, 3 => 344, 4 => 540, 5 => 1040, _ => 0 }
+}
+
+@inline
+fn exchange_order(m: u64) -> i32 {
+    (worth(victim(m)) + worth(promotion(m))) * 16 - worth(mover(m))
+}
+
 fn relative(score: i32, ply: i32) -> i32 {
     if score > WIN - 500 { return score + ply }
     if score < 500 - WIN { return score - ply }
@@ -127,11 +137,28 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         generate(p, mut captures)
         let lower = std.num.max(low, value)
         s.line[s.offset + ply] = hash
+        let count = 0u64
         for i in 0..captures.n {
             let m = captures.items[i]
-            if victim(m) == 0 && promotion(m) == 0 { continue }
+            if victim(m) != 0 || promotion(m) != 0 {
+                captures.items[count] = m
+                count += 1
+            }
+        }
+        for i in 0..count {
+            let top = i
+            for j in (i + 1)..count {
+                if exchange_order(captures.items[j]) > exchange_order(captures.items[top]) { top = j }
+            }
+            let m = captures.items[top]
+            captures.items[top] = captures.items[i]
             let q = play(p, m)
             if checked(q, p.turn) { continue }
+            if promotion(m) == 0 && !checked(q, q.turn) {
+                if value + worth(victim(m)) + 220 < lower { continue }
+                if mover(m) != KING && worth(mover(m)) > worth(victim(m)) + 100
+                    && attacked(q, bit(dst(m)), q.turn) { continue }
+            }
             // Captures and promotions reset the reversible history.
             let score = -search(mut s, mut bus, q, depth - 1, ply + 1, -high, -lower, extensions, 0)
             if s.aborted { return 0 }
@@ -140,6 +167,13 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
             if value > lower { lower = value }
         }
         return value
+    }
+    // In crowded positions cut off clear material wins in narrow windows.
+    let selective = s.reduced && !in_check && ply > 0 && high == low + 1
+        && low > -6000 && high < 6000 && (p.side[0] | p.side[1]).popcount() >= 12
+    if selective && depth <= 3 {
+        let base = evaluate(p, s.net)
+        if base >= high + 115 * depth && any_legal(p) { return base }
     }
     let extend = in_check && extensions != 0
     let d = if extend { depth + 1 } else { depth }
@@ -176,14 +210,16 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         moves.items[top] = moves.items[i]
         let q = play(p, m)
         if checked(q, p.turn) { continue }
+        if selective && d <= 3 && tried >= (3 + d * d).to_u64() && best > -6000
+            && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) { continue }
         let score = 0i32
         if tried == 0 {
             score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
         } else {
             let quiet = victim(m) == 0 && promotion(m) == 0
-            let reduce = s.reduced && tried >= 5 && d >= 3 && !in_check && quiet
+            let reduce = s.reduced && tried >= 4 && d >= 3 && !in_check && quiet
                          && !checked(q, q.turn) && m != s.killers[ply] && alpha > -WIN + 500
-            let cut = if reduce { if tried > 14 && d >= 5 { 2i32 } else { 1i32 } } else { 0i32 }
+            let cut = if reduce { if tried > 9 && d >= 4 { 2i32 } else { 1i32 } } else { 0i32 }
             score = -search(mut s, mut bus, q, d - 1 - cut, ply + 1, -alpha - 1, -alpha, left, next)
             if !s.aborted && score > alpha && (reduce || score < high) {
                 score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
@@ -266,7 +302,7 @@ fn think(mut s: Search, mut bus: Input, game: Game, limits: Limits, report: bool
     let past = prepare(mut s, game)
     let answer = Choice { best: first_legal(game.board) }
     if answer.best == 0 { return answer }
-    if report && !limits.exact && limits.depth >= 4 {
+    if report && !limits.exact && limits.depth >= 4 && (game.board.side[0] | game.board.side[1]).popcount() <= 18 {
         let cap = if limits.nodes == 0 { 384u64 } else { std.num.min(384u64, limits.nodes / 2) }
         for turns in 1u64..=2 {
             let m = forcing_key(mut s, game.board, turns, 0, cap)

@@ -43,35 +43,70 @@ fn describe(p: Board, color: u64, ours: u64, theirs: u64) -> Features {
     f
 }
 
-@inline
-fn prior(f: Features) -> i32 {
-    f.x[0] * 26 + f.x[1] * 100 + f.x[2] * 96 + f.x[3] * 145 + f.x[4] * 270
-    + f.x[5] * 3 + f.x[6] * 6 + f.x[7] * 10
-    - f.x[8] * 15 + f.x[9] * 80 + f.x[10] * 32 + f.x[12] * 9
-    + f.x[13] * 8 + f.x[15] * 12 + f.x[16] * 9 + f.x[18] * 47
+// Keep the pieces needed to force replies. Mobility that can be taken
+// away by an enemy pawn counts for little.
+fn potential(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
+    let own = p.side[c]
+    let enemy = p.side[c ^ 1]
+    let pawns = p.piece[PAWN] & own
+    let knights = p.piece[KNIGHT] & own
+    let bishops = p.piece[BISHOP] & own
+    let rooks = p.piece[ROOK] & own
+    let queens = p.piece[QUEEN] & own
+    let k = own & p.piece[KING]
+    let back = if c == 0 { 255u64 } else { 255u64 << 56 }
+    let danger = pawn_hits(p.piece[PAWN] & enemy, c ^ 1)
+    let safe = ~(danger | own)
+    let center = 0x00003c3c3c3c0000u64
+    let free = ~(own | enemy)
+    let value = pawns.popcount().to_i32() * 100 + knights.popcount().to_i32() * 325
+        + bishops.popcount().to_i32() * 344 + rooks.popcount().to_i32() * 540
+        + queens.popcount().to_i32() * 1040
+    if bishops.popcount() >= 2 { value += 32 }
+    value -= ((knights | bishops) & back).popcount().to_i32() * 21
+    value += (knights & center).popcount().to_i32() * 17
+    value += (knight(knights) & safe).popcount().to_i32() * 5
+    value += (diagonal(bishops, free) & safe).popcount().to_i32() * 5
+    value += (straight(rooks, free) & safe).popcount().to_i32() * 3
+    value += (ours & center).popcount().to_i32() * 2
+    value += (pawns & 0x0000001818000000u64).popcount().to_i32() * 21
+    value += (pawn_hits(pawns, c) & own).popcount().to_i32() * 9
+    value -= (danger & (knights | bishops | rooks | queens)).popcount().to_i32() * 38
+    value -= (theirs & own & ~ours & ~k).popcount().to_i32() * 14
+    value -= (theirs & queens).popcount().to_i32() * 26
+    if (enemy & p.piece[QUEEN]) != 0 {
+        value += (king(k) & pawns).popcount().to_i32() * 11
+        value -= (king(k) & theirs).popcount().to_i32() * 10
+        if (k & back & 0xc7c7c7c7c7c7c7c7u64) != 0 { value += 20 }
+    }
+    let far = pawns
+    value + (far & (255u64 << (32 - 8 * c))).popcount().to_i32() * 15
+        + (far & (255u64 << (40 - 24 * c))).popcount().to_i32() * 54
+        + (far & (255u64 << (48 - 40 * c))).popcount().to_i32() * 142
 }
 
 fn evaluate(p: Board, net: Network) -> i32 {
     let us = control(p, p.turn)
     let them = control(p, p.turn ^ 1)
-    let a = describe(p, p.turn, us, them)
-    let b = describe(p, p.turn ^ 1, them, us)
-    if net.active { return inference(net, a, b) }
+    if net.active {
+        return inference(net, describe(p, p.turn, us, them), describe(p, p.turn ^ 1, them, us))
+    }
     if (p.side[0] & ~p.piece[KING]) == 0 || (p.side[1] & ~p.piece[KING]) == 0 { return 0 }
-    let lead = activity(a) - activity(b)
-    let score = lead + (prior(a) - prior(b)) / 3
-    if lead > 250 { score += pawn_net(p, p.turn, a.x[8]) }
-    if lead < -250 { score -= pawn_net(p, p.turn ^ 1, b.x[8]) }
+    let lead = potential(p, p.turn, us, them) - potential(p, p.turn ^ 1, them, us)
+    let score = lead + 13
+    if lead > 540 { score += pawn_net(p, p.turn, them) }
+    if lead < -540 { score -= pawn_net(p, p.turn ^ 1, us) }
     score
 }
 
 // A pawn two ranks from our king can deliver mate by capturing a
 // checking sacrifice. A fixed pawn chain keeps that plan available.
-fn pawn_net(p: Board, side: u64, flights: i32) -> i32 {
+fn pawn_net(p: Board, side: u64, theirs: u64) -> i32 {
     let own = p.side[side]
     let other = p.side[side ^ 1]
     let us = own & p.piece[KING]
     let them = other & p.piece[KING]
+    let flights = (king(us) & ~own & ~theirs).popcount().to_i32()
     let pawns = p.piece[PAWN] & other
     let front = if side == 0 { pawns >> 8 } else { pawns << 8 }
     let fixed = front & own & p.piece[PAWN]
@@ -88,9 +123,4 @@ fn pawn_net(p: Board, side: u64, flights: i32) -> i32 {
         value += 40
     }
     value
-}
-
-fn activity(f: Features) -> i32 {
-    f.x[0] * 42 + f.x[1] * 125 + f.x[2] * 130 + f.x[3] * 196 + f.x[4] * 380
-    + f.x[5] * 4 + f.x[6] * 10 + f.x[7] * 18 + f.x[18] * 70
 }
