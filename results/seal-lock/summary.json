@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "a": "./seal.exe",
+    "a_option": [],
+    "b": "./lock.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 1393,
+    "out": "seal-lock"
+  },
+  "wdl_a": [
+    4,
+    122,
+    2
+  ],
+  "reasons": {
+    "insufficient": 15,
+    "repetition": 48,
+    "fifty_moves": 57,
+    "checkmate": 6,
+    "stalemate": 2
+  },
+  "repetition_rate": 0.375,
+  "score_a": 0.5078125,
+  "ci95": [
+    0.488145622199132,
+    0.5274793778008681
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.6875,
+  "pair_counts_0_to_4": [
+    0,
+    2,
+    58,
+    4,
+    0
+  ]
+}

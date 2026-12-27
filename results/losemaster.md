@@ -71,6 +71,7 @@ On the same 32 pairs at five milliseconds requested per move, Scout scored **3 w
 | [Scout vs Safe](scout-safe/games.pgn) | `f5df7bc` | `159a23f` | 1977 | 12–115–1 | 54.30% | 51.61–56.99% | 0.00342 |
 | [Guard vs Scout](guard-scout/games.pgn) | Guard | `f5df7bc` | 777 | 6–120–2 | 51.56% | 49.32–53.81% | 0.289 |
 | [Lock vs Scout](lock-scout/games.pgn) | `dd1e3a4` | `f5df7bc` | 777 | 10–118–0 | 53.91% | 51.30–56.51% | 0.00391 |
+| [Seal vs Lock](seal-lock/games.pgn) | Seal | `dd1e3a4` | 1393 | 4–122–2 | 50.78% | 48.81–52.75% | 0.6875 |
 
 The first change rewards development and mobility on squares that enemy pawns cannot attack. It orders captures by potential gain and avoids spending the full budget on low-value exchanges. It limits the separate short selfmate search to positions with at most 18 pieces. The match tests this package as a whole. Each of its seven wins occurred in a different opening pair. Every legal final reply delivered mate in each win.
 
@@ -79,6 +80,8 @@ Cage is `159a23f` plus the [experimental evaluation patch](lure-base/experiment.
 [Guard](guard-scout/experiment.patch) added pawn structure, pressure near both kings, extra ordering for development and deeper exchange searches. The match was inconclusive, so Guard did not replace Scout. Apply the patch to `f5df7bc` to reproduce the experiment.
 
 Lock built on Guard. It recognizes a second enemy pawn, a friendly knight or a friendly bishop as a potential pawn blocker. It reduces the value of extra material with a large lead against very few pieces. In search it demotes expensive captures on defended squares and lowers the priority of quiet moves that failed before a cutoff. This package beat Scout on nine opening pairs and tied the other 55. All ten wins ended with compulsory mate by an a- or h-pawn. The result measures the combined changes.
+
+[Seal](seal-lock/experiment.patch) valued edge pawns more highly and estimated which squares the king could escape to after the intended pawn capture. It also rewarded keeping other pieces from defending the sacrifice square. Its two extra wins were inconclusive. Apply this patch to `fe1ee98`, which implements the same occupied-file mask as `dd1e3a4` with shifts. All 256 possible masks agree.
 
 ## Conditions and reproduction
 
@@ -95,6 +98,7 @@ python tools/match.py --a ./lock.exe --b "python tools/fairy.py fairy-stockfish_
 python tools/verify.py replay-lock-fresh --lines
 python tools/match.py --a ./guard.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-guard-scout
 python tools/match.py --a ./lock.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-lock-scout
+python tools/match.py --a ./seal.exe --b ./lock.exe --pairs 64 --seed 1393 --nodes 5000 --out replay-seal-lock
 ```
 
 Scores count wins plus half the draws, divided by games. Intervals use the [paired method](README.md#match-protocol) over opening pairs. The two-sided randomization test independently swaps A and B within each pair. Development matches are exploratory, with no adjustment for multiple trials. The independent opening test used a single prespecified comparison. Shared openings across matches mean their game counts cannot be pooled as independent evidence.

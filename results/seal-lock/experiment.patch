@@ -1,0 +1,48 @@
+--- a/engine/eval.blood
++++ b/engine/eval.blood
+@@ -184,11 +184,32 @@
+         if (home & BACK) != 0 { value += 70 }
+         if (home & (own | other) & ~p.piece[KING]) != 0 { value -= 90 }
+-        if edge { value += 110 }
++        // At the edge, three squares that normally need blockers are off board.
++        if edge { value += 245 }
+         if near <= 2 { value += 60 - 20 * near }
+         if near == 0 {
+             value += 120 - 18 * flights - 22 * cost - 8 * exits
+             if behind == 0 || (behind & own) != 0 { value += 75 }
+-            if cost == 0 { value += 140 }
+-            if flights == 0 { value += 100 }
++            // Once the pawn captures it no longer controls the square
++            // on the other diagonal. Count safe flights after it moves.
++            let uncovered = king(us) & ~own & ~king(them)
++            let missing = uncovered.popcount().to_i32()
++            value += 180 - 55 * missing
++            if cost == 0 {
++                value += 220
++                if missing == 0 {
++                    value += 160
++                    // A piece defending the sacrifice square can recapture
++                    // the checking pawn. The king itself cannot.
++                    let offering = pawn_hits(us, side) & king(them)
++                    let helpers = own & ~us
++                    let empty = ~(own | other)
++                    let defenders = (pawn_hits(offering, side ^ 1) & p.piece[PAWN])
++                        | (knight(offering) & p.piece[KNIGHT])
++                        | (straight(offering, empty) & (p.piece[ROOK] | p.piece[QUEEN]))
++                        | (diagonal(offering, empty) & (p.piece[BISHOP] | p.piece[QUEEN]))
++                    if (defenders & helpers) == 0 { value += 135 }
++                }
++            }
++            if flights == 0 { value += 85 }
+         }
+         best = std.num.max(best, value)
+@@ -203,5 +224,8 @@
+         danger += 135
+         if fixed != 0 { danger += 105 }
+-        if (pawns & (FILE_A | FILE_H)) != 0 { danger += 55 }
++        let flank = FILE_A | FILE_H
++        if (pawns & flank) != 0 { danger += 160 }
++        if (fixed & flank) != 0 { danger += 160 }
++        if (fixed & flank & own & p.piece[PAWN]) != 0 { danger += 120 }
+     }
+     // A bare king cannot check. For a defender with almost no material,
