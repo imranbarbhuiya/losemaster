@@ -1,0 +1,46 @@
+{
+  "settings": {
+    "a": "./lock.exe",
+    "a_option": [],
+    "b": "./scout.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "startpos": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 777,
+    "out": "lock-scout"
+  },
+  "wdl_a": [
+    10,
+    118,
+    0
+  ],
+  "reasons": {
+    "repetition": 43,
+    "fifty_moves": 54,
+    "checkmate": 10,
+    "insufficient": 19,
+    "stalemate": 2
+  },
+  "repetition_rate": 0.3359375,
+  "score_a": 0.5390625,
+  "ci95": [
+    0.5129870475859959,
+    0.5651379524140041
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.00390625,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    55,
+    8,
+    1
+  ]
+}

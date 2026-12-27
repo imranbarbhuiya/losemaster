@@ -133,7 +133,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         let value = evaluate(p, s.net)
         // At a quiet horizon a piece about to be recaptured is often
         // overvalued. Extend exchanges only in the selective search.
-        if in_check || !s.reduced || depth <= -4 || ply >= MAX_PLY - 1 || value >= high {
+        if in_check || !s.reduced || depth <= -7 || ply >= MAX_PLY - 1 || value >= high {
             return value
         }
         let captures = Moves {}
@@ -158,7 +158,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
             let q = play(p, m)
             if checked(q, p.turn) { continue }
             if promotion(m) == 0 && !checked(q, q.turn) {
-                if value + worth(victim(m)) + 220 < lower { continue }
+                if value + worth(victim(m)) + 155 < lower { continue }
                 if mover(m) != KING && worth(mover(m)) > worth(victim(m)) + 100
                     && attacked(q, bit(dst(m)), q.turn) { continue }
             }
@@ -219,7 +219,22 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         let danger = pawn_hits(p.piece[PAWN] & p.side[p.turn ^ 1], p.turn ^ 1)
         for i in 0..moves.n {
             let m = moves.items[i]
-            if mover(m) == PAWN || mover(m) == KING || m == hint { continue }
+            if m == hint { continue }
+            if victim(m) == 0 {
+                if mover(m) == KING && (dst(m) + 2 == src(m) || src(m) + 2 == dst(m)) {
+                    order[i] += 11000
+                }
+                if mover(m) == KNIGHT || mover(m) == BISHOP {
+                    if (bit(src(m)) & BACK) != 0 { order[i] += 1600 }
+                    if (bit(dst(m)) & 0x00003c3c3c3c0000u64) != 0 { order[i] += 720 }
+                }
+            }
+            if victim(m) != 0 && worth(mover(m)) > worth(victim(m)) + 150
+                && mover(m) != KING && attacked(p, bit(dst(m)), p.turn ^ 1) {
+                order[i] -= 550000
+                continue
+            }
+            if mover(m) == PAWN || mover(m) == KING { continue }
             if (bit(dst(m)) & danger) != 0 && worth(mover(m)) > worth(victim(m)) {
                 order[i] -= 610000
             } else if (bit(src(m)) & danger) != 0 {
@@ -231,6 +246,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
     let best = -INF
     let pick = 0u64
     let tried = 0u64
+    let quiets = 0u64
     for i in 0..moves.n {
         let top = i
         for j in (i + 1)..moves.n {
@@ -241,8 +257,11 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         moves.items[top] = moves.items[i]
         let q = play(p, m)
         if checked(q, p.turn) { continue }
-        if selective && d <= 3 && tried >= (3 + d * d).to_u64() && best > -6000
-            && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) { continue }
+        if selective && d <= 3 && tried > 0 && best > -6000
+            && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) {
+            if tried >= (3 + d * d).to_u64() { continue }
+            if d <= 2 && best + d * 140 <= alpha && tried >= 3 { continue }
+        }
         let score = 0i32
         if tried == 0 {
             score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
@@ -269,8 +288,20 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         }
         if score > alpha { alpha = score }
         if alpha >= high {
+            if s.reduced && victim(m) == 0 {
+                for j in 0..quiets {
+                    let slot = p.turn * 4096 + (moves.items[j] & 4095)
+                    let old = s.history[slot]
+                    let penalty = std.num.min(d * d, 300i32)
+                    s.history[slot] = old - penalty - (old * penalty / 16000)
+                }
+            }
             reward(mut s, p, ply, d, m)
             break
+        }
+        if victim(m) == 0 {
+            moves.items[quiets] = m
+            quiets += 1
         }
     }
     if tried == 0 { return if in_check { WIN - ply.to_i32() } else { 0 } }

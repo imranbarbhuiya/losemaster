@@ -74,11 +74,32 @@ fn potential(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
     value -= (danger & (knights | bishops | rooks | queens)).popcount().to_i32() * 38
     value -= (theirs & own & ~ours & ~k).popcount().to_i32() * 14
     value -= (theirs & queens).popcount().to_i32() * 26
+    let minor = knight(knights) | diagonal(bishops, free)
+    let major = enemy & (p.piece[ROOK] | p.piece[QUEEN])
+    value += (minor & major).popcount().to_i32() * 31
+    value += (minor & ~theirs & center).popcount().to_i32() * 4
+    value += (rooks & ours).popcount().to_i32() * 10
+    let shelter = king(k) & own & ~p.piece[QUEEN]
+    let pressure = (king(k) & theirs & ~ours).popcount().to_i32()
+    if major != 0 {
+        value -= pressure * (4 + 3 * pressure)
+        value += shelter.popcount().to_i32() * 5
+    }
     if (enemy & p.piece[QUEEN]) != 0 {
         value += (king(k) & pawns).popcount().to_i32() * 11
         value -= (king(k) & theirs).popcount().to_i32() * 10
         if (k & back & 0xc7c7c7c7c7c7c7c7u64) != 0 { value += 20 }
     }
+    let columns = pawns
+    columns |= columns >> 8
+    columns |= columns >> 16
+    columns |= columns >> 32
+    columns &= 255
+    let files = columns * 0x0101010101010101u64
+    value -= (pawns.popcount().to_i32() - columns.popcount().to_i32()) * 15
+    value -= (pawns & ~adjacent(files)).popcount().to_i32() * 10
+    value += (rooks & ~files).popcount().to_i32() * 17
+    value += (knights & pawn_hits(pawns, c) & ~danger & center).popcount().to_i32() * 20
     // A passed pawn can supply the extra queen for a checking sacrifice.
     let wall = enemy & p.piece[PAWN]
     wall |= adjacent(wall)
@@ -137,7 +158,9 @@ fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32) -> i32 {
     let them = other & p.piece[KING]
     let pawns = p.piece[PAWN] & other
     let front = if side == 0 { pawns >> 8 } else { pawns << 8 }
-    let fixed = front & own & p.piece[PAWN]
+    // A second opposing pawn can be its own blocker. A friendly knight or
+    // bishop also blocks without being able to recapture across the rank.
+    let fixed = front & (p.piece[PAWN] | (own & (p.piece[KNIGHT] | p.piece[BISHOP])))
     let targets = if side == 0 { fixed >> 8 } else { fixed << 8 }
     let best = 0i32
     let flights = (king(us) & ~own & ~theirs).popcount().to_i32()
@@ -152,7 +175,11 @@ fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32) -> i32 {
         if (guard & (guard - 1)) != 0 {
             cost = std.num.min(cost, distance(them, guard & (guard - 1)))
         }
-        let value = 260 - near * 21 - cost * 11
+        let blocker = if side == 0 { home << 8 } else { home >> 8 }
+        let value = 310 - near * 24 - cost * 16
+        if (blocker & p.piece[PAWN]) == 0 { value -= 90 }
+        if (home & BACK) != 0 { value += 70 }
+        if (home & (own | other) & ~p.piece[KING]) != 0 { value -= 90 }
         if edge { value += 110 }
         if near <= 2 { value += 60 - 20 * near }
         if near == 0 {
@@ -165,5 +192,32 @@ fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32) -> i32 {
     }
     let weight = std.num.min(lead - 380, 900i32)
     if best == 0 && (front & own) != 0 { best = 60 }
-    best * weight / 900
+    // With a large lead, preserve one pawn for the final capture. In
+    // defense this rewards getting our pawns out of a potential trap.
+    let late = std.num.clamp(lead - 660, 0i32, 900i32)
+    let danger = 0i32
+    if pawns != 0 {
+        danger += 135
+        if fixed != 0 { danger += 105 }
+        if (pawns & (FILE_A | FILE_H)) != 0 { danger += 55 }
+    }
+    // A bare king cannot check. For a defender with almost no material,
+    // unblocking or getting rid of the last pawn can save the game.
+    if (other & ~(p.piece[KING] | p.piece[PAWN])) == 0 {
+        let pawns_left = pawns.popcount().to_i32()
+        danger += 80 * std.num.min(pawns_left, 3i32)
+        if (pawns & pawn_hits(king(us), side)) != 0 { danger += 110 }
+        if (front & us) != 0 { danger += 160 }
+        if (front & (own | other)) != 0 { danger += 70 }
+    }
+    if flights == 0 { danger += 94 }
+    if flights == 1 { danger += 28 }
+    danger += 28 * (5 - exits)
+    if (king(king(us)) & them) != 0 { danger += 95 }
+    let bonus = (best * weight + danger * late) / 900
+    // The third extra queen matters less than keeping a forced capture.
+    if lead > 1300 && other.popcount() <= 5 {
+        return bonus - (lead - 1300) * 3 / 4
+    }
+    bonus
 }
