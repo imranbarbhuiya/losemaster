@@ -1,5 +1,6 @@
 """Cross-check integer inference independently of Blood's feature extractor."""
 
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -7,8 +8,9 @@ import unittest
 
 import chess
 
-ENGINE = Path(__file__).resolve().parents[1] / "build" / "rookweft"
-MODEL = ENGINE.parents[1] / "models" / "first.rw"
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = Path(os.getenv("ROOKWEFT_ENGINE", ROOT / "build" / "rookweft")).resolve()
+MODEL = ROOT / "models" / "first.rw"
 
 
 def features(board, color):

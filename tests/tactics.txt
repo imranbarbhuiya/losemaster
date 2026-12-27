@@ -1,0 +1,28 @@
+# Selfmate in two. Each original composition has one winning key, verified
+# against all legal defenses with tools/tactics.py. The side to move wins
+# by being checkmated. IDs describe the idea, not the difficulty.
+# ID | FEN | winning move in UCI notation
+01 Knight blockade | 3N4/8/p6R/1k6/8/PKP5/PPP5/8 w - - 0 1 | d8b7
+02 Double push | 8/pP5R/1k6/8/PKP5/PPP5/8/8 w - - 0 1 | b7b8n
+03 Rook decoy | 8/8/8/8/1N6/7r/2QB1PPP/k5K1 w - - 0 1 | d2c3
+04 Interposition | 8/8/8/8/1N6/2N1Q3/1r3PPP/k5K1 w - - 0 1 | e3c1
+05 Return trip | 8/8/8/8/1pR5/k7/8/KB6 w - - 0 1 | b1c2
+06 Royal retreat | 8/8/8/8/1pR5/k7/2B5/1K6 w - - 0 1 | b1a1
+07 Long diagonal | 8/8/3Q4/8/1p6/k7/8/KB6 w - - 0 1 | d6d1
+08 Knight relay | 8/8/N7/8/1p1N4/k7/8/KB6 w - - 0 1 | a6c5
+09 Clearance | 8/8/8/8/1pR5/kN6/8/KB6 w - - 0 1 | b3c5
+10 Diagonal guard | 8/3B4/8/8/1p1N4/k7/8/KB6 w - - 0 1 | d7b5
+11 Pinned knight | 8/8/8/2n1b3/k2N4/8/N7/KB3Q2 w - - 0 1 | f1b5
+12 Short diagonal | 8/ppp5/pkp5/3b4/1K6/P6r/8/8 b - - 0 1 | d5b3
+13 Bishop switch | 5rkb/6b1/6K1/7P/3n4/8/8/8 b - - 0 1 | f8f5
+14 Fork control | 5rkb/8/6K1/5n1P/8/6n1/8/8 b - - 0 1 | g3e4
+15 Edge file | 5rkb/8/6K1/7P/8/7q/8/8 b - - 0 1 | h3e3
+16 Block and release | 5rkb/8/6K1/5n1P/3b4/8/8/8 b - - 0 1 | d4e3
+17 Crossed paths | 5rkb/8/5nK1/3r3P/8/8/8/8 b - - 0 1 | f6g4
+18 Countercheck | 8/8/8/8/1N6/1r6/1RQ2PPP/k5K1 w - - 0 1 | b2b1
+19 Queen exchange | 8/8/7q/1N6/1N6/8/1k3PPP/3Q2K1 w - - 0 1 | d1c2
+20 Capture and promote | 2q5/1P6/8/8/7p/6k1/8/5RKB w - - 0 1 | b7c8q
+21 Queen escort | 8/8/ppp4q/pkp5/8/1K6/P6r/8 b - - 0 1 | h6c1
+22 Diagonal sweep | 7b/8/ppp5/pkp5/8/1K6/P6r/8 b - - 0 1 | h8b2
+23 Knight capture | 7k/3bR2n/6KB/3nq3/8/8/8/8 b - - 0 1 | d5e7
+24 Edge check | 7k/3b3n/6KB/4q3/8/8/6n1/8 b - - 0 1 | g2h4

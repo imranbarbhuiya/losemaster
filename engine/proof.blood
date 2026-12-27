@@ -1,0 +1,48 @@
+namespace rookweft
+
+// On our plies try checks and positions that immobilize the opposing
+// king. Every legal defense must have a continuation. No finding here
+// is a bound on the normal search unless all branches reach mate.
+fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64) -> u64 {
+    if s.nodes >= cap { return 0 }
+    s.nodes += 1
+    let h = key(p)
+    if p.half >= 100 || repeated(s, ply, p.half, h) || dead(p) { return 0 }
+    s.line[s.offset + ply] = h
+    let moves = Moves {}
+    generate(p, mut moves)
+    let enemy_king = p.side[p.turn ^ 1] & p.piece[KING]
+    for i in 0..moves.n {
+        let m = moves.items[i]
+        let q = play(p, m)
+        if !checked(q, q.turn) {
+            // Allow zugzwang even when the key is a quiet move.
+            if (king(enemy_king) & ~q.side[q.turn] & ~control(q, p.turn)) != 0 { continue }
+        }
+        if checked(q, p.turn) { continue }
+        if s.nodes >= cap { return 0 }
+        s.nodes += 1
+        let qh = key(q)
+        if q.half >= 100 || repeated(s, ply + 1, q.half, qh) || dead(q) { continue }
+        s.line[s.offset + ply + 1] = qh
+        let replies = Moves {}
+        generate(q, mut replies)
+        let success = false
+        for j in 0..replies.n {
+            let r = play(q, replies.items[j])
+            if checked(r, q.turn) { continue }
+            if s.nodes >= cap { return 0 }
+            s.nodes += 1
+            if checked(r, r.turn) && !any_legal(r) {
+                success = true
+            } else if turns > 1 && forcing_key(mut s, r, turns - 1, ply + 2, cap) != 0 {
+                success = true
+            } else {
+                success = false
+                break
+            }
+        }
+        if success { return m }
+    }
+    0
+}

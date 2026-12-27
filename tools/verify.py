@@ -29,7 +29,7 @@ def forced_finish(board):
 def audit(path):
     stats = json.loads((path / "summary.json").read_text())
     args = stats["settings"]
-    book = openings()
+    book = openings(args.get("tactics", False))
     random.Random(args["seed"]).shuffle(book)
     points = []
     scores = Counter()
@@ -44,9 +44,11 @@ def audit(path):
             order = ("A", "B") if index % 2 == 0 else ("B", "A")
             h = game.headers
             moves = list(game.mainline_moves())
-            if (h["White"], h["Black"]) != order or moves[:opening.ply()] != opening.move_stack:
+            if (h["White"], h["Black"]) != order or moves[:len(opening.move_stack)] != opening.move_stack:
                 raise ValueError(f"unexpected colors or opening for game {index + 1}")
-            board = chess.Board()
+            board = game.board()
+            if board != opening.root():
+                raise ValueError(f"wrong starting position in game {index + 1}")
             for move in moves:
                 if not board.is_legal(move) or outcome(board) is not None:
                     raise ValueError(f"invalid continuation in game {index + 1}")

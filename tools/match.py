@@ -30,15 +30,19 @@ BOOK = Path(__file__).with_name("openings.txt")
 DRAW = "1/2-1/2"
 
 
-def openings():
+def openings(tactical=False):
     seen = set()
     boards = []
-    for line in BOOK.read_text().splitlines():
+    source = BOOK.parents[1] / "tests" / "tactics.txt" if tactical else BOOK
+    for line in source.read_text().splitlines():
         if not line or line.startswith("#"):
             continue
-        board = chess.Board()
-        for token in line.split():
-            board.push_san(token)
+        if tactical:
+            board = chess.Board(line.split(" | ")[1])
+        else:
+            board = chess.Board()
+            for token in line.split():
+                board.push_san(token)
         if board.epd() in seen or board.is_game_over():
             raise ValueError(f"duplicate or terminal opening: {line}")
         seen.add(board.epd())
@@ -154,7 +158,7 @@ def limit_for(args):
 
 
 async def match(args):
-    suite = openings()
+    suite = openings(getattr(args, "tactics", False))
     if not 1 <= args.pairs <= len(suite):
         raise ValueError(f"choose between 1 and {len(suite)} pairs")
     random.Random(args.seed).shuffle(suite)
@@ -221,6 +225,7 @@ def main():
     mode.add_argument("--movetime", type=positive, help="milliseconds per move")
     mode.add_argument("--clock", type=clock, metavar="BASE+INC", help="seconds, e.g. 10+0.1")
     parser.add_argument("--timeout", type=positive, default=30, help="watchdog seconds outside clock mode")
+    parser.add_argument("--tactics", action="store_true", help="start from the composed selfmate positions")
     parser.add_argument("--pairs", type=positive, default=64)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--out", required=True, help="new directory for games.pgn and summary.json")

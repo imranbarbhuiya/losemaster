@@ -1,13 +1,15 @@
 """Black-box UCI tests for misère chess, where getting checkmated wins."""
 
 import asyncio
+import os
 from pathlib import Path
 import unittest
 
 import chess
 
 
-ENGINE = Path(__file__).resolve().parents[1] / "build" / "rookweft"
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = Path(os.getenv("ROOKWEFT_ENGINE", ROOT / "build" / "rookweft")).resolve()
 
 # In each case only one move forces the opponent to deliver mate on the next ply.
 SELFMATES = (

@@ -242,6 +242,18 @@ fn think(mut s: Search, mut bus: Input, game: Game, limits: Limits, report: bool
     let past = prepare(mut s, game)
     let answer = Choice { best: first_legal(game.board) }
     if answer.best == 0 { return answer }
+    if report && !limits.exact && limits.depth >= 4 {
+        let cap = if limits.nodes == 0 { 384u64 } else { std.num.min(384u64, limits.nodes / 2) }
+        for turns in 1u64..=2 {
+            let m = forcing_key(mut s, game.board, turns, 0, cap)
+            if m != 0 {
+                let distance = 2 * turns.to_i32()
+                let win = Choice { best: m, score: WIN - distance, depth: distance }
+                info(win, (std.perf.now_ns() - start) / 1000000, s.nodes)?
+                return win
+            }
+        }
+    }
     let d = 1i32
     while d <= limits.depth {
         let value = search(mut s, mut bus, game.board, d, 0, -INF, INF, limits.checks, past)
