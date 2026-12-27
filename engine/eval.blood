@@ -95,7 +95,10 @@ fn potential(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
     columns |= columns >> 16
     columns |= columns >> 32
     columns &= 255
-    let files = columns * 0x0101010101010101u64
+    // Spread the occupied files from the first rank across the board.
+    let files = columns | (columns << 8)
+    files |= files << 16
+    files |= files << 32
     value -= (pawns.popcount().to_i32() - columns.popcount().to_i32()) * 15
     value -= (pawns & ~adjacent(files)).popcount().to_i32() * 10
     value += (rooks & ~files).popcount().to_i32() * 17
