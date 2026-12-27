@@ -29,6 +29,8 @@ PY
 
 We extended the run to all 128 openings by playing the [remaining 96 pairs](scout-rest/games.pgn) with the same seed and `--skip 32 --pairs 96`. Those games added one win, 188 draws and three losses. Together the two batches scored **2 wins, 251 draws and 3 losses** (49.80%, approximate 95% interval 48.91–50.70%, paired p = 1). The paired totals in half points were 1 in three openings, 2 in 123 openings and 3 in two openings. Both wins used a blocked edge pawn. In the second win, round 9.1 of the extension, White forced **124.Qa1+ Kc2 125.Qa2+ Kc3 126.b4 axb4#**.
 
+At [1,000 nodes per move](scout-bullet/), Scout won five games and drew 251 with the same 128 openings (50.98%, approximate 95% interval 50.10–51.86%, paired p = 0.0625). With only five informative pairs, the approximate interval is optimistic. We use the exact paired test to judge the result. Use `--pairs 128 --seed 181 --nodes 1000` with the same opponent settings.
+
 ### Starting position
 
 With no opening moves supplied, we played one pair at each of [1,000](start-1000/), [2,000](start-2000/), [5,000](start-5000/), [10,000](start-10000/), [20,000](start-20000/) and [50,000](start-50000/) nodes per move. Both colors drew at every budget except 20,000, where Scout lost one and drew one. These are deterministic examples of a single position and cannot estimate playing strength. Use `--startpos --pairs 1 --seed 1` instead of the opening options and set the corresponding node limit.
@@ -36,6 +38,8 @@ With no opening moves supplied, we played one pair at each of [1,000](start-1000
 ### Composed positions
 
 On the [24 original selfmates in two](../tests/tactics.txt), Scout scored [22 wins, 13 draws and 13 losses](scout-tactics/) at 400 nodes per move (59.38%, conservative 95% interval 31.65–87.10%, exact paired p = 0.00391). It won nine pairs and tied fifteen. The exact test uses the nine unequal pairs, while the interval here uses a conservative bound on the mean for fewer than 30 pairs. These are known test positions chosen for a forced finish. This measures short tactics and gives no estimate of performance from ordinary openings. Use `--tactics --pairs 24 --seed 49 --nodes 400`.
+
+[Lock](lock-tactics/) scored 23 wins, 14 draws and 11 losses in the same tactical match (62.50%, conservative 95% interval 34.78–90.22%, paired p = 0.000488). It won 12 pairs and tied 12. Use `--a ./lock.exe` to run the newer build.
 
 ### Fixed time per move
 
@@ -50,12 +54,15 @@ On the same 32 pairs at five milliseconds requested per move, Scout scored **3 w
 | [Cage vs Safe](lure-safe/games.pgn) | Cage | `159a23f` | 1977 | 2–126–0 | 50.78% | 49.66–51.90% | 0.5 |
 | [Scout vs Safe](scout-safe/games.pgn) | `f5df7bc` | `159a23f` | 1977 | 12–115–1 | 54.30% | 51.61–56.99% | 0.00342 |
 | [Guard vs Scout](guard-scout/games.pgn) | Guard | `f5df7bc` | 777 | 6–120–2 | 51.56% | 49.32–53.81% | 0.289 |
+| [Lock vs Scout](lock-scout/games.pgn) | `dd1e3a4` | `f5df7bc` | 777 | 10–118–0 | 53.91% | 51.30–56.51% | 0.00391 |
 
 The first change rewards development and mobility on squares that enemy pawns cannot attack. It orders captures by potential gain and avoids spending the full budget on low-value exchanges. It limits the separate short selfmate search to positions with at most 18 pieces. The match tests this package as a whole. Each of its seven wins occurred in a different opening pair. Every legal final reply delivered mate in each win.
 
 Cage is `159a23f` plus the [experimental evaluation patch](lure-base/experiment.patch). It rewards keeping a blocked pawn, bringing our king up behind our blocker and putting the other king two files away to cover escape squares. The standalone change did not establish a gain against Safe. Scout combined the geometry with passed-pawn bonuses, pawn-aware move ordering, a selective null-move search and use of completed improvements from interrupted iterations. Only that combination earned promotion against Safe. Null moves are a search heuristic and never legal game actions. The mate solver disables them.
 
 [Guard](guard-scout/experiment.patch) added pawn structure, pressure near both kings, extra ordering for development and deeper exchange searches. The match was inconclusive, so Guard did not replace Scout. Apply the patch to `f5df7bc` to reproduce the experiment.
+
+Lock built on Guard. It recognizes a second enemy pawn, a friendly knight or a friendly bishop as a potential pawn blocker. It reduces the value of extra material with a large lead against very few pieces. In search it demotes expensive captures on defended squares and lowers the priority of quiet moves that failed before a cutoff. This package beat Scout on nine opening pairs and tied the other 55. All ten wins ended with compulsory mate by an a- or h-pawn. The result measures the combined changes.
 
 ## Conditions and reproduction
 
@@ -69,6 +76,7 @@ python tools/match.py --a ./scout.exe --b ./safe.exe --pairs 64 --seed 1977 --no
 python tools/match.py --a ./scout.exe --b "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe" --b-option EvalFile=misere-c488fb592f7b.nnue --b-option "Use NNUE=true" --b-option "Move Overhead=0" --b-option Threads=1 --b-option Hash=16 --pairs 32 --seed 181 --nodes 5000 --out replay-scout-fairy
 python tools/verify.py replay-scout-fairy
 python tools/match.py --a ./guard.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-guard-scout
+python tools/match.py --a ./lock.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-lock-scout
 ```
 
 Scores count wins plus half the draws, divided by games. Intervals use the [paired method](README.md#match-protocol) over opening pairs. The two-sided randomization test independently swaps A and B within each pair. Results are exploratory, with no adjustment for multiple trials. Shared openings across matches mean their game counts cannot be pooled as independent evidence.
