@@ -13,6 +13,8 @@ ENGINE = Path(os.getenv("LOSEMASTER_ENGINE", ROOT / "build" / "losemaster")).res
 
 # In each case only one move forces the opponent to deliver mate on the next ply.
 SELFMATES = (
+    # Game 66.1 against Fairy-Stockfish. The bishop holds the pawn on h7.
+    ("8/3R3p/Q6B/5k1K/7P/2P5/8/4R3 w - - 5 62", "a6g6", "h7g6"),
     ("8/8/1Q6/2n5/k1N5/2b5/NR6/KB6 w - - 0 1", "b6b3", "c5b3"),
     ("1q6/8/8/8/RR6/2P5/P1KP4/k7 w - - 0 1", "b4b1", "b8b1"),
     ("kb6/nr6/2B5/K1n5/2N5/1q6/8/8 b - - 0 1", "b3b6", "c4b6"),
