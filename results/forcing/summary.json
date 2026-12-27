@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "a": "./proof.exe",
+    "a_option": [],
+    "b": "./rookweft.exe",
+    "b_option": [],
+    "nodes": 1600,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "seed": 49,
+    "out": "proof-openings"
+  },
+  "wdl_a": [
+    0,
+    128,
+    0
+  ],
+  "reasons": {
+    "repetition": 56,
+    "fifty_moves": 64,
+    "insufficient": 8
+  },
+  "repetition_rate": 0.4375,
+  "score_a": 0.5,
+  "ci95": [
+    0.33023731053242256,
+    0.6697626894675774
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    64,
+    0,
+    0
+  ]
+}

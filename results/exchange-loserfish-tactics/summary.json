@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "a": "./build/rookweft",
+    "a_option": [],
+    "b": ".local/rivals/loserfish/build/loserfish",
+    "b_option": [],
+    "nodes": 400,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": true,
+    "pairs": 24,
+    "seed": 49,
+    "out": "results/exchange-loserfish-tactics"
+  },
+  "wdl_a": [
+    21,
+    22,
+    5
+  ],
+  "reasons": {
+    "checkmate": 26,
+    "repetition": 6,
+    "fifty_moves": 4,
+    "insufficient": 3,
+    "stalemate": 9
+  },
+  "repetition_rate": 0.125,
+  "score_a": 0.6666666666666666,
+  "ci95": [
+    0.3894453556279221,
+    0.9438879777054112
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 0.0004024505615234375,
+  "pair_counts_0_to_4": [
+    0,
+    2,
+    4,
+    18,
+    0
+  ]
+}

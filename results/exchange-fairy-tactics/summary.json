@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "a": "./exchange.exe",
+    "a_option": [],
+    "b": "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 400,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": true,
+    "pairs": 24,
+    "seed": 49,
+    "out": "exchange-fairy-tactics"
+  },
+  "wdl_a": [
+    21,
+    16,
+    11
+  ],
+  "reasons": {
+    "checkmate": 32,
+    "insufficient": 2,
+    "fifty_moves": 2,
+    "repetition": 4,
+    "stalemate": 8
+  },
+  "repetition_rate": 0.08333333333333333,
+  "score_a": 0.6041666666666666,
+  "ci95": [
+    0.3269453556279221,
+    0.8813879777054112
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 0.00634765625,
+  "pair_counts_0_to_4": [
+    0,
+    1,
+    12,
+    11,
+    0
+  ]
+}

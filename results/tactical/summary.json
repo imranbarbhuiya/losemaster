@@ -1,0 +1,43 @@
+{
+  "settings": {
+    "a": "./trap.exe",
+    "a_option": [],
+    "b": "./rookweft.exe",
+    "b_option": [],
+    "nodes": 400,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": true,
+    "pairs": 24,
+    "seed": 49,
+    "out": "trap-tactics"
+  },
+  "wdl_a": [
+    22,
+    18,
+    8
+  ],
+  "reasons": {
+    "checkmate": 30,
+    "repetition": 10,
+    "insufficient": 2,
+    "fifty_moves": 6
+  },
+  "repetition_rate": 0.20833333333333334,
+  "score_a": 0.6458333333333334,
+  "ci95": [
+    0.36861202229458884,
+    0.923054644372078
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 0.000518798828125,
+  "pair_counts_0_to_4": [
+    0,
+    1,
+    8,
+    15,
+    0
+  ]
+}

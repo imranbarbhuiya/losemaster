@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "a": "./pawn.exe",
+    "a_option": [],
+    "b": "./trap.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "seed": 821,
+    "out": "pawn-openings"
+  },
+  "wdl_a": [
+    14,
+    114,
+    0
+  ],
+  "reasons": {
+    "repetition": 28,
+    "stalemate": 11,
+    "fifty_moves": 70,
+    "checkmate": 14,
+    "insufficient": 5
+  },
+  "repetition_rate": 0.21875,
+  "score_a": 0.5546875,
+  "ci95": [
+    0.5256567143326769,
+    0.5837182856673231
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.000244140625,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    51,
+    12,
+    1
+  ]
+}

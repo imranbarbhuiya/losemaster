@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "a": "./rookweft.exe",
+    "a_option": [],
+    "b": "selfmate/bin/selfmate.exe",
+    "b_option": [
+      "Move Overhead=0"
+    ],
+    "nodes": null,
+    "depth": null,
+    "movetime": 5,
+    "clock": null,
+    "timeout": 30,
+    "pairs": 32,
+    "seed": 181,
+    "out": "selfmate-match"
+  },
+  "wdl_a": [
+    0,
+    64,
+    0
+  ],
+  "reasons": {
+    "fifty_moves": 64
+  },
+  "repetition_rate": 0.0,
+  "score_a": 0.5,
+  "ci95": [
+    0.2599193021700198,
+    0.7400806978299802
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    32,
+    0,
+    0
+  ]
+}

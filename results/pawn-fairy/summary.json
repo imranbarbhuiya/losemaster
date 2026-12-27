@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "a": "./pawn.exe",
+    "a_option": [],
+    "b": "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 32,
+    "seed": 181,
+    "out": "pawn-fairy"
+  },
+  "wdl_a": [
+    0,
+    63,
+    1
+  ],
+  "reasons": {
+    "insufficient": 31,
+    "stalemate": 16,
+    "fifty_moves": 10,
+    "repetition": 6,
+    "checkmate": 1
+  },
+  "repetition_rate": 0.09375,
+  "score_a": 0.4921875,
+  "ci95": [
+    0.476171875,
+    0.508203125
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    1,
+    31,
+    0,
+    0
+  ]
+}

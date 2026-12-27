@@ -1,0 +1,72 @@
+diff --git a/engine/proof.blood b/engine/proof.blood
+new file mode 100644
+index 0000000..0f5846c
+--- /dev/null
++++ b/engine/proof.blood
+@@ -0,0 +1,43 @@
++namespace rookweft
++
++// A sufficient test for short wins. Only try checks on *our* plies,
++// but require a certificate for every legal defense. Failure to prove
++// anything here always falls through to the ordinary search.
++fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64) -> u64 {
++    if s.nodes >= cap { return 0 }
++    s.nodes += 1
++    let h = key(p)
++    if p.half >= 100 || repeated(s, ply, p.half, h) || dead(p) { return 0 }
++    s.line[s.offset + ply] = h
++    let moves = Moves {}
++    generate(p, mut moves)
++    for i in 0..moves.n {
++        let m = moves.items[i]
++        let q = play(p, m)
++        if !checked(q, q.turn) || checked(q, p.turn) { continue }
++        if s.nodes >= cap { return 0 }
++        s.nodes += 1
++        let qh = key(q)
++        if q.half >= 100 || repeated(s, ply + 1, q.half, qh) || dead(q) { continue }
++        s.line[s.offset + ply + 1] = qh
++        let replies = Moves {}
++        generate(q, mut replies)
++        let success = false
++        for j in 0..replies.n {
++            let r = play(q, replies.items[j])
++            if checked(r, q.turn) { continue }
++            if s.nodes >= cap { return 0 }
++            s.nodes += 1
++            if checked(r, r.turn) && !any_legal(r) {
++                success = true
++            } else if turns > 1 && forcing_key(mut s, r, turns - 1, ply + 2, cap) != 0 {
++                success = true
++            } else {
++                success = false
++                break
++            }
++        }
++        if success { return m }
++    }
++    0
++}
+diff --git a/engine/search.blood b/engine/search.blood
+index 346d1d5..670cb69 100644
+--- a/engine/search.blood
++++ b/engine/search.blood
+@@ -242,6 +242,18 @@ fn think(mut s: Search, mut bus: Input, game: Game, limits: Limits, report: bool
+     let past = prepare(mut s, game)
+     let answer = Choice { best: first_legal(game.board) }
+     if answer.best == 0 { return answer }
++    if report && !limits.exact && limits.depth >= 4 {
++        let cap = if limits.nodes == 0 { 384u64 } else { std.num.min(384u64, limits.nodes / 2) }
++        for turns in 1u64..=2 {
++            let m = forcing_key(mut s, game.board, turns, 0, cap)
++            if m != 0 {
++                let distance = 2 * turns.to_i32()
++                let win = Choice { best: m, score: WIN - distance, depth: distance }
++                info(win, (std.perf.now_ns() - start) / 1000000, s.nodes)?
++                return win
++            }
++        }
++    }
+     let d = 1i32
+     while d <= limits.depth {
+         let value = search(mut s, mut bus, game.board, d, 0, -INF, INF, limits.checks, past)

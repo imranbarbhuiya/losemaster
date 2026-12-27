@@ -1,0 +1,719 @@
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "2q5/1P6/8/8/7p/6k1/8/5RKB w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. bxc8=Q h3 2. Qc4 h2# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "2q5/1P6/8/8/7p/6k1/8/5RKB w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "0"]
+
+1. Ra1 Qxb7 2. Rb1 Qa7+ 3. Kf1 Qa6+ 4. Rb5 Qxb5+ 5. Kg1 Qc5+ 6. Kf1 Qc1+ 7. Ke2 Qc6 8. Kf1 Qd5 9. Kg1 Qd4+ 10. Kf1 Kh2 11. Bc6 Qd6 12. Bh1 h3 13. Bc6 Qd1+ 14. Kf2 Qd6 15. Kf1 Qd1+ 16. Kf2 Qd6 17. Kf1 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/3B4/8/8/1p1N4/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Bb5 b3 2. Nc6 b2# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/3B4/8/8/1p1N4/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "fifty_moves"]
+[OpeningPly "0"]
+
+1. Nb3 Kxb3 2. Bh3 Kc3 3. Ba2 b3 4. Kb1 bxa2+ 5. Ka1 Kd4 6. Bg2 Ke5 7. Bb7 Kd4 8. Bg2 Ke5 9. Bb7 Kd4 10. Bc8 Ke5 11. Ba6 Kd4 12. Bb7 Ke5 13. Bg2 Kd4 14. Bb7 Ke5 15. Bg2 Kd4 16. Bh3 Ke5 17. Bf1 Kd4 18. Bh3 Ke5 19. Bc8 Kd6 20. Bg4 Ke5 21. Bd1 Kd4 22. Bh5 Ke5 23. Bd1 Kd4 24. Bg4 Ke4 25. Bd7 Kd5 26. Bg4 Ke4 27. Bd7 Kd5 28. Be8 Kd4 29. Bg6 Ke5 30. Bc2 Kd4 31. Bg6 Ke5 32. Bc2 Kd4 33. Bd1 Ke3 34. Ba4 Kd4 35. Be8 Ke5 36. Bb5 Kd4 37. Be8 Ke5 38. Bb5 Kd4 39. Ba6 Ke3 40. Bc4 Kd4 41. Ba6 Ke3 42. Bc4 Kd4 43. Bf7 Ke5 44. Bb3 Kd4 45. Bf7 Ke5 46. Bb3 Kd4 47. Bd1 Ke3 48. Bh5 Kf4 49. Be2 Ke3 50. Ba6 Kd4 51. Bc8 Kd5 52. Bf5 Kd4 53. Bh7 Ke5 54. Bg8 Kd6 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "5rkb/8/6K1/5n1P/3b4/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "1"]
+
+1... Bdf6 2. Kxf5 Kg7 3. h6+ Kf7 4. h7 Bfg7 5. Kg5 Re8 6. Kf5 Rf8 7. Kg5 Re8 8. Kf5 Rf8 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "5rkb/8/6K1/5n1P/3b4/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Be3 2. h6 Ng3 3. h7# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/8/1pR5/k7/2B5/1K6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "fifty_moves"]
+[OpeningPly "0"]
+
+1. Rc8 b3 2. Ra8+ Kb4 3. Rb8+ Ka4 4. Ra8+ Kb4 5. Rb8+ Ka4 6. Bd1 Ka5 7. Ra8+ Kb4 8. Rb8+ Ka4 9. Ra8+ Kb4 10. Rb8+ Ka4 11. Rd8 Kb5 12. Be2+ Kb4 13. Rb8+ Ka4 14. Ra8+ Kb4 15. Kb2 Kc5 16. Rc8+ Kb6 17. Rg8 Kb7 18. Rg7+ Ka8 19. Bf3+ Kb8 20. Rg4 Ka7 21. Rg8 Kb6 22. Rg7 Ka6 23. Be2+ Kb6 24. Bf3 Ka5 25. Rg6 Kb5 26. Be2+ Ka4 27. Bf3 Kb5 28. Be2+ Ka4 29. Rg4+ Ka5 30. Rh4 Kb6 31. Rh6+ Kb7 32. Rh7+ Kb8 33. Rh5 Ka7 34. Rh7+ Kb8 35. Rh5 Ka7 36. Rh4 Kb6 37. Rh6+ Kb7 38. Bf3+ Kb8 39. Rh5 Ka7 40. Rh8 Kb6 41. Rh7 Ka5 42. Rh8 Kb6 43. Rh7 Ka5 44. Rh5+ Kb4 45. Rh4+ Kb5 46. Rh5+ Kb4 47. Rh4+ Kb5 48. Rh6 Kc4 49. Rh7 Kd3 50. Bg4 Kd2 51. Be6 Ke1 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/8/1pR5/k7/2B5/1K6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "insufficient"]
+[OpeningPly "0"]
+
+1. Rxb4 Kxb4 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "7b/8/ppp5/pkp5/8/1K6/P6r/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "1"]
+
+1... Rh4 2. a4+ Rxa4 3. Kc2 Rb4 4. Kd2 Rh4 5. Kc1 Ba1 6. Kb1 Ra4 7. Kc1 Rg4 8. Kb1 Ra4 9. Kc1 Bh8 10. Kd1 Rh4 11. Kc2 Kc4 12. Kb1 Kd4 13. Kc1 Ke5 14. Kb1 Kd4 15. Kc1 Ke5 16. Kb1 Kd4 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "7b/8/ppp5/pkp5/8/1K6/P6r/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Bb2 2. a3 Ba1 3. a4# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "5rkb/8/6K1/7P/8/7q/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "1"]
+
+1... Qa3 2. Kg5 Qa1 3. Kg4 Ra8 4. Kh4 Kh7 5. Kg5 Ra7 6. Kg4 Ra8 7. Kg5 Ra7 8. Kg4 Ra8 9. Kg5 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "5rkb/8/6K1/7P/8/7q/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Qe3 2. h6 Qc5 3. h7# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/3Q4/8/1p6/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Qd1 b3 2. Qg4 b2# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/3Q4/8/1p6/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "stalemate"]
+[OpeningPly "0"]
+
+1. Bc2 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "8/8/ppp4q/pkp5/8/1K6/P6r/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "stalemate"]
+[OpeningPly "1"]
+
+1... Rh4 2. a4+ Rxa4 3. Kb2 Qh3 4. Kb1 Qc3 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "8/8/ppp4q/pkp5/8/1K6/P6r/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Qc1 2. a3 Rc2 3. a4# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/8/8/1pR5/kN6/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Nc5 b3 2. Ne4 b2# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/8/1pR5/kN6/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "0"]
+
+1. Rc8 Kxb3 2. Ra8 Kc4 3. Rf8 Kd4 4. Ra8 Ke3 5. Ba2 Kd4 6. Rg8 Kc5 7. Bb1 Kd4 8. Ka2 b3+ 9. Kb2 Kc4 10. Ka1 b2+ 11. Ka2 Kc3 12. Rg2 Kd4 13. Rg3 Ke5 14. Rf3 Ke6 15. Ra3 Ke5 16. Ra8 Kd4 17. Ra3 Ke5 18. Ra8 Kd4 19. Rg8 Kc3 20. Rg2 Kd4 21. Rg3 Ke5 22. Rf3 Ke6 23. Rb3 Ke5 24. Rb8 Kd4 25. Ra8 Kc3 26. Rg8 Kd4 27. Rh8 Kc3 28. Rh2 Kd4 29. Rh3 Ke5 30. Rh8 Kd4 31. Rh3 Ke5 32. Rh8 Kd4 33. Rh1 Kc3 34. Rh2 Kd4 35. Rh8 Kc3 36. Rg8 Kd4 37. Ra8 Kc3 38. Rf8 Kd4 39. Re8 Kc3 40. Rf8 Kd4 41. Re8 Kc3 42. Rf8 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "3N4/8/p6R/1k6/8/PKP5/PPP5/8 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Nb7 a5 2. Rd6 a4# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "3N4/8/p6R/1k6/8/PKP5/PPP5/8 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "0"]
+
+1. Ne6 Kb6 2. Ka4 Kc6 3. Kb3 Kd6 4. Rh1 Kxe6 5. Ka4 Kd5 6. Kb3 Ke5 7. Ka4 Kd5 8. Kb3 Ke5 9. Ka4 Kd5 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/N7/8/1p1N4/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Nc5 b3 2. Nc6 b2# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/N7/8/1p1N4/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "0"]
+
+1. Nf3 Ka4 2. Ka2 Ka5 3. Nc5 b3+ 4. Kb2 Kb5 5. Ka1 b2+ 6. Ka2 Kxc5 7. Nh4 Kb4 8. Ng6 Kc3 9. Bf5 b1=Q+ 10. Kxb1 Kd4 11. Bc8 Ke3 12. Nf8 Kd2 13. Nh7 Kd1 14. Nf8 Ke1 15. Ka1 Kd1 16. Kb1 Ke1 17. Bh3 Kd1 18. Bc8 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "12.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "7k/3b3n/6KB/4q3/8/8/6n1/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "fifty_moves"]
+[OpeningPly "1"]
+
+1... Qh5+ 2. Kxh5 Be8+ 3. Kg4 Ba4 4. Bg7+ Kg8 5. Bd4 Ne3+ 6. Bxe3 Kh8 7. Bd4+ Kg8 8. Kg3 Nf8 9. Be3 Kh7 10. Kf4 Kh6 11. Kf5+ Kh5 12. Bd4 Kh6 13. Bg7+ Kh7 14. Bxf8 Bb5 15. Bc5 Kg8 16. Ke4 Ba4 17. Be3 Kh7 18. Ke5 Be8 19. Ke6 Ba4 20. Ke7 Bd1 21. Kd8 Kh8 22. Bd4+ Kg8 23. Be3 Kh8 24. Bd4+ Kg8 25. Kc8 Bg4+ 26. Kb8 Bh5 27. Be3 Kh7 28. Bc5 Kh8 29. Bd4+ Kg8 30. Be3 Kh7 31. Bc5 Bf7 32. Bb4 Kh8 33. Bc5 Bg8 34. Bd4+ Kh7 35. Bc5 Kh8 36. Bd4+ Kh7 37. Bc5 Bf7 38. Bb4 Kh8 39. Bc3+ Kg8 40. Be5 Kf8 41. Bf4 Kg8 42. Ka7 Kh8 43. Be5+ Kg8 44. Bf4 Kh8 45. Be5+ Kg8 46. Bd4 Kf8 47. Be3 Kg7 48. Bd4+ Kf8 49. Be3 Bg8 50. Kb8 Kg7 51. Ka8 Kh8 52. Bd4+ Kh7 53. Bc5 Kh8 54. Bd4+ Kh7 55. Bc5 Kh8 56. Kb8 Bh7 57. Bd4+ Kg8 58. Be3 Kg7 59. Bd4+ Kg8 60. Be3 Kg7 61. Bc5 Bc2 62. Bd4+ Kg8 63. Be3 Kh7 64. Bc5 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "12.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "7k/3b3n/6KB/4q3/8/8/6n1/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Nh4+ 2. Kf7 Qg7+ 3. Bxg7# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "13.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/8/8/1pR5/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Bc2 b3 2. Bb1 b2# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "13.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/8/1pR5/k7/8/KB6 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "insufficient"]
+[OpeningPly "0"]
+
+1. Rxb4 Kxb4 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "14.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "7k/3bR2n/6KB/3nq3/8/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "1"]
+
+1... Qh5+ 2. Kxh5 Be8+ 3. Rxe8+ Nf8 4. Rxf8+ Kh7 5. Rf7+ Kg8 6. Rg7+ Kh8 7. Ra7 Nf4+ 8. Kg4 Nd3 9. Ra8+ Kh7 10. Be3 Nb4 11. Ra7+ Kh8 12. Ra8+ Kh7 13. Ra7+ Kh8 14. Bd4+ Kg8 15. Ra8+ Kh7 16. Rh8+ Kg6 17. Rg8+ Kh6 18. Rh8+ Kg6 19. Rg8+ Kf7 20. Rg7+ Kf8 21. Rc7 Nc6 22. Bc3 Kg8 23. Rc8+ Kf7 24. Rc7+ Kg8 25. Rc8+ Kf7 26. Ra8 Ne5+ 27. Kh3 Nc6 28. Kh2 Na7 29. Bd2 Kg7 30. Bc3+ Kh7 31. Rh8+ Kg6 32. Rg8+ Kh7 33. Rh8+ Kg6 34. Rg8+ Kf7 35. Rg7+ Ke6 36. Rg6+ Kf5 37. Rf6+ Ke4 38. Re6+ Kd5 39. Re5+ Kc4 40. Re3 Nb5 41. Bf6 Nc3 42. Re8 Kd5 43. Rd8+ Ke6 44. Bd4 Ke7 45. Rb8 Nb5 46. Bc5+ Kd7 47. Be3 Kc7 48. Bf4+ Kc6 49. Rc8+ Kd7 50. Rc5 Kd8 51. Bg5+ Kd7 52. Rd5+ Ke8 53. Rc5 Kf7 54. Rxb5 Kg6 55. Kh1 Kf7 56. Bd2 Kg6 57. Be1 Kh6 58. Bd2+ Kg6 59. Be1 Kh7 60. Bd2 Kg7 61. Be1 Kg6 62. Bd2 Kg7 63. Be1 Kg6 64. Bd2 Kh7 65. Be1 Kg7 66. Bd2 Kh7 67. Be1 Kg7 68. Bd2 Kg8 69. Be1 Kh7 70. Bd2 Kg8 71. Be1 Kf8 72. Bd2 Ke8 73. Be1 Kd7 74. Bd2 Kc6 75. Be1 Kc7 76. Bd2 Kd7 77. Be1 Kc7 78. Bd2 Kd7 79. Be1 Kd6 80. Bd2 Kc7 81. Be1 Kd7 82. Bd2 Kc7 83. Be1 Kd6 84. Bd2 Ke6 85. Be1 Kf7 86. Bd2 Kf8 87. Be1 Kg8 88. Bd2 Kf8 89. Be1 Ke7 90. Bd2 Ke8 91. Be1 Ke7 92. Bd2 Kd6 93. Be1 Ke6 94. Bd2 Kd6 95. Be1 Ke6 96. Bd2 Ke7 97. Be1 Kd8 98. Bd2 Ke7 99. Be1 Kf8 100. Bd2 Kf7 101. Be1 Kg8 102. Bd2 Kh8 103. Be1 Kg8 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "14.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "7k/3bR2n/6KB/3nq3/8/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Nxe7+ 2. Kf7 Qg7+ 3. Bxg7# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "15.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "5rkb/6b1/6K1/7P/3n4/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "1"]
+
+1... Bh6 2. Kxh6 Ra8 3. Kg5 Kh7 4. Kg4 Nb3 5. Kg5 Na5 6. Kg4 Ra7 7. Kf5 Ra6 8. Ke4 Nc6 9. Kd5 Ra1 10. Kxc6 Rf1 11. Kd5 Ra1 12. Ke4 Kg7 13. Kf5 Kh6 14. Ke4 Ra5 15. Kf4 Ra7 16. Ke4 Ra5 17. Kf3 Ra7 18. Ke4 Bf6 19. Kf5 Ra6 20. Kg4 Bd8 21. Kh3 Ra7 22. Kg4 Bb6 23. Kh4 Rh7 24. Kg4 Ba5 25. Kh3 Bd8 26. Kg2 Bg5 27. Kh3 Be7 28. Kg2 Bg5 29. Kh3 Be7 30. Kg2 Bg5 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "15.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "5rkb/6b1/6K1/7P/3n4/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Rf5 2. h6 Bf8 3. h7# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "16.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/7q/1N6/1N6/8/1k3PPP/3Q2K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Qc2+ Ka1 2. Qc1+ Qxc1# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "16.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/7q/1N6/1N6/8/1k3PPP/3Q2K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "fifty_moves"]
+[OpeningPly "0"]
+
+1. Qb1+ Kxb1 2. Na6 Qxa6 3. Nd6 Qxd6 4. f3 Qd1+ 5. Kf2 Qd6 6. Kg1 Qd1+ 7. Kf2 Qd6 8. Ke1 Qxh2 9. Kf1 Qd6 10. Kg1 Qd1+ 11. Kh2 Qd5 12. Kh1 Qd1+ 13. Kh2 Qd5 14. Kh1 Qh5+ 15. Kg1 Qc5+ 16. Kh2 Ka1 17. f4 Qh5+ 18. Kg3 Qd5 19. Kh3 Qd6 20. f5 Qd3+ 21. Kh2 Qxf5 22. Kh1 Qb1+ 23. Kh2 Qh7+ 24. Kg1 Qb1+ 25. Kh2 Qh7+ 26. Kg1 Qd7 27. g4 Qe6 28. Kg2 Qd7 29. Kg3 Qd5 30. Kh3 Qc5 31. g5 Qd5 32. Kg3 Qc5 33. Kh3 Qc3+ 34. Kg4 Qc6 35. Kh5 Qh1+ 36. Kg6 Qd5 37. Kh6 Qc6+ 38. Kg7 Qc5 39. Kh8 Qc8+ 40. Kh7 Qc5 41. g6 Qh5+ 42. Kg7 Qe5+ 43. Kh6 Qe4 44. Kh7 Qh4+ 45. Kg8 Qc4+ 46. Kg7 Qe4 47. Kg8 Qc6 48. g7 Qe4 49. Kf7 Qd3 50. Kg8 Qe3 51. Kh7 Qd3+ 52. Kg8 Qd8+ 53. Kf7 Qd3 54. Kf8 Qd4 55. Kg8 Qd5+ 56. Kh7 Qf3 57. Kh8 Qh3+ 58. Kg8 Qb3+ 59. Kh7 Qc2+ 60. Kg8 Qc4+ 61. Kh7 Qh4+ 62. Kg6 Qc4 63. Kh7 Qh4+ 64. Kg6 Qc4 65. Kh6 Qd4 66. g8=N Qc4 67. Kg7 Qd5 68. Kh7 Kb1 69. Kh8 Ka1 70. Kg7 Kb1 71. Kh7 Ka1 72. Kg7 Kb1 73. Kh7 Ka1 74. Kh8 Kb1 75. Kg7 Ka1 76. Kh7 Kb1 77. Kh8 Ka1 78. Nh6 Qd4+ 79. Kh7 Qf4 80. Kh8 Qd6 81. Ng4 Qf4 82. Nh6 Qd6 83. Ng4 Qf8+ 84. Kh7 Qf5+ 85. Kg7 Qe4 86. Kh8 Qf3 87. Nf6 Qh1+ 88. Kg7 Qc6 89. Kh8 Qh1+ 90. Kg7 Qg1+ 91. Kh7 Qh2+ 92. Nh5 Qc2+ 93. Kg7 Qc5 94. Kh8 Qd5 95. Kh7 Qf3 96. Kh8 Qa8+ 97. Kg7 Qb7+ 98. Kh8 Qf3 99. Kh7 Qd5 100. Kh8 Qa8+ 101. Kg7 Qb7+ 102. Kh6 Qc6+ 103. Kh7 Qe4+ 104. Kg8 Qd5+ 105. Kh7 Qf3 106. Kh6 Qd5 107. Kg6 Qc5 108. Kh6 Qd5 109. Ng7 Qd4 110. Kh7 Qh4+ 111. Kg6 Qd4 112. Kh6 Kb1 113. Nh5 Qd5 114. Kh7 Ka1 115. Ng7 Qd4 116. Kh8 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "17.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/pP5R/1k6/8/PKP5/PPP5/8/8 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. b8=N a6 2. Rd7 a5# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "17.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/pP5R/1k6/8/PKP5/PPP5/8/8 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "fifty_moves"]
+[OpeningPly "0"]
+
+1. Rh1 Kxb7 2. Ka5 Ka8 3. b4 Kb7 4. Rh6 Kc7 5. Rh3 Kd7 6. b5 Kd6 7. Kb4 Ke6 8. Ka5 Kd6 9. Rh5 Kc7 10. Rh7+ Kd6 11. c5+ Kxc5 12. Rh5+ Kc4 13. Ka6 Kxc3 14. Rh7 Kb3 15. Ka5 Kxa3 16. b6 axb6+ 17. Kb5 Ka2 18. Rh1 Kb2 19. Rh5 Ka2 20. Ka6 b5 21. Ka5 bxa4 22. Rh6 Kb2 23. Ra6 a3 24. Ka4 a2 25. Ka5 a1=Q+ 26. Kb4 Qe1+ 27. Kb5 Qg3 28. Ka4 Qd6 29. Kb5 Qg3 30. Ka4 Qd6 31. Kb5 Qf4 32. Ka5 Ka1 33. Kb6+ Kb2 34. Ka5 Ka1 35. Kb5+ Kb1 36. Ka5 Qf3 37. Ka4 Qe2 38. Ka5 Qf3 39. Ka4 Qe4+ 40. Kb5 Qf3 41. Ka5 Ka1 42. Ka4 Qe3 43. Ra5 Qf3 44. Kb5+ Kb1 45. Ka4 Ka1 46. Kb4+ Kb2 47. Rb5 Qe4+ 48. Kc5+ Ka1 49. Ra5+ Kb2 50. Rb5+ Kc2 51. Ra5 Kb3 52. Ra3+ Kb2 53. Rb3+ Ka2 54. Ra3+ Kb2 55. Rb3+ Ka2 56. Rb2+ Ka1 57. Rb1+ Ka2 58. Rb2+ Ka3 59. Rb3+ Ka4 60. Ra3+ Kxa3 61. Kb6 Qe2 62. Ka7 Ka2 63. Kb7 Ka3 64. Kb6 Ka2 65. Ka5 Ka3 66. Kb6 Ka2 67. Kb7 Ka3 68. Ka7 Ka2 69. Kb8 Ka3 70. Kb7 Ka2 71. Ka7 Ka3 72. Kb8 Ka2 73. Ka7 Ka3 74. Kb8 Ka2 75. Kc7 Ka3 76. Kd7 Ka2 77. Kd8 Ka3 78. Kd7 Ka2 79. Kd8 Ka3 80. Kc7 Ka2 81. Kd7 Ka3 82. Kd6 Ka2 83. Kd7 Ka3 84. Kc6 Ka2 85. Kc5 Ka3 86. Kd4 Ka2 87. Kc3 Ka3 88. Kd4 Ka2 89. Kc5 Ka3 90. Kc6 Ka2 91. Kb6 Ka3 92. Kb7 Ka2 93. Kb8 Ka3 94. Kc8 Ka2 95. Kc7 Ka3 96. Kd8 Ka2 97. Kc8 Ka3 98. Kd8 Ka2 99. Kc8 Ka3 100. Kc7 Ka2 101. Kd6 Ka3 102. Kd5 Ka2 103. Kd4 Ka3 104. Kd5 Ka2 105. Kd4 Ka3 106. Kc5 Ka2 107. Kb4 Kb2 108. Ka4 Kb1 109. Kb3 Kc1 110. Kb4 Kd2 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "18.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "5rkb/8/5nK1/3r3P/8/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "stalemate"]
+[OpeningPly "1"]
+
+1... Rxh5 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "18.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "5rkb/8/5nK1/3r3P/8/8/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Ng4 2. h6 Nf2 3. h7# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "19.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/8/8/1N6/1r6/1RQ2PPP/k5K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Rb1+ Rxb1+ 2. Qc1 Rxc1# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "19.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/8/1N6/1r6/1RQ2PPP/k5K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "stalemate"]
+[OpeningPly "0"]
+
+1. Qxb3 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "20.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/8/2n1b3/k2N4/8/N7/KB3Q2 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Qb5+ Ka3 2. Qb3+ Nxb3# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "20.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/2n1b3/k2N4/8/N7/KB3Q2 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "fifty_moves"]
+[OpeningPly "0"]
+
+1. Qa6+ Nxa6 2. Nc3+ Ka5 3. Nc6+ Kb6 4. Ne7 Bxc3+ 5. Ka2 Nb4+ 6. Ka3 Kc7 7. Ng6 Kd8 8. Nh8 Ke8 9. Bg6+ Kf8 10. Bc2 Nxc2+ 11. Ka2 Nb4+ 12. Kb1 Kg7 13. Nf7 Nd5 14. Nd8 Kf8 15. Ne6+ Ke7 16. Nd4 Ke8 17. Kc1 Kd8 18. Ne6+ Ke7 19. Nd4 Kd8 20. Ne6+ Ke7 21. Nf4 Nb6 22. Ng2 Be5 23. Kb1 Ke8 24. Ka2 Kf8 25. Ka3 Nc4+ 26. Ka2 Nb6 27. Ne3 Bf4 28. Ka1 Be5+ 29. Ka2 Ke8 30. Ka3 Bd6+ 31. Kb3 Bf4 32. Ka3 Bd6+ 33. Kb3 Bf4 34. Ka3 Bg5 35. Kb4 Nc8 36. Ka5 Ne7 37. Ng2 Bd2+ 38. Kb6 Nd5+ 39. Kb5 Ne7 40. Ne3 Bc3 41. Kc4 Bh8 42. Ng2 Be5 43. Kc5 Kf8 44. Ne3 Bf4 45. Kd4 Nc6+ 46. Kc5 Ne7 47. Kd4 Nc6+ 48. Kd5 Nb4+ 49. Ke4 Bg5 50. Kd4 Nc6+ 51. Kd3 Nb4+ 52. Kc3 Na2+ 53. Kb3 Nc1+ 54. Kb2 Nd3+ 55. Kc2 Nb4+ 56. Kd1 Bf4 57. Nc2 Nd5 58. Ke2 Nc3+ 59. Ke1 Be5 60. Nb4 Ke8 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "21.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/8/8/1N6/2N1Q3/1r3PPP/k5K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Qc1+ Rb1 2. Na4 Rxc1# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "21.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/8/1N6/2N1Q3/1r3PPP/k5K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "0"]
+
+1. Nc2+ Rxc2 2. Qc1+ Rxc1+ 3. Nd1 Rc3 4. Ne3 Rxe3 5. h3 Rb3 6. Kf1 Rb1+ 7. Ke2 Rb2+ 8. Kf1 Rb1+ 9. Ke2 Rb3 10. h4 Rb2+ 11. Kf1 Rb1+ 12. Ke2 Rb2+ 13. Ke1 Rb1+ 14. Kd2 Rb2+ 15. Kc3 Rxf2 16. Kd3 Rxg2 17. Ke3 Rg3+ 18. Ke2 Rh3 19. Kd2 Rh2+ 20. Ke1 Rh3 21. Kd2 Ra3 22. Kc2 Ra2+ 23. Kc3 Ra3+ 24. Kb4 Ra2 25. Kc3 Ra4 26. Kb3 Rf4 27. Ka3 Rf3+ 28. Ka4 Rf4+ 29. Ka3 Rc4 30. Kb3 Re4 31. Kc2 Rf4 32. Kd2 Rg4 33. Ke2 Re4+ 34. Kf2 Rc4 35. Kg1 Rc1+ 36. Kh2 Rc2+ 37. Kh1 Rc1+ 38. Kh2 Rc2+ 39. Kh1 Rc5 40. h5 Rc1+ 41. Kh2 Rc2+ 42. Kh1 Rc1+ 43. Kh2 Rc4 44. h6 Rc2+ 45. Kh1 Rc1+ 46. Kh2 Rc2+ 47. Kh1 Rc1+ 48. Kh2 Rc7 49. h7 Rc2+ 50. Kg1 Rc1+ 51. Kh2 Rc2+ 52. Kg1 Rc1+ 53. Kg2 Rc2+ 54. Kh1 Rc1+ 55. Kg2 Rc2+ 56. Kh1 Rc1+ 57. Kg2 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "22.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "5rkb/8/6K1/5n1P/8/6n1/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "1"]
+
+1... Ng7 2. Kg5 Ra8 3. Kh4 Kh7 4. Kxg3 Rg8 5. Kh4 Nf5+ 6. Kh3 Ng7 7. Kg4 Nf5+ 8. Kxf5 Bg7 9. Kg5 Rh8 10. Kg4 Rg8 11. Kf5 Bh6 12. Ke4 Bg7 13. Kf5 Bh6 14. Ke6 Rg2 15. Kf5 Rg1 16. Ke4 Rf1 17. Kd3 Rf2 18. Ke4 Rf1 19. Kd3 Rf2 20. Ke4 Rf1 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "22.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "5rkb/8/6K1/5n1P/8/6n1/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Ne4 2. h6 Nfg3 3. h7# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "23.1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[FEN "8/ppp5/pkp5/3b4/1K6/P6r/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "repetition"]
+[OpeningPly "1"]
+
+1... Bf3 2. Kb3 Ka5 3. Ka2 b6 4. Ka1 Rg3 5. Kb1 Rh3 6. Ka1 Rg3 7. Kb1 Rh3 8. Ka1 1/2-1/2
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "23.2"]
+[White "B"]
+[Black "A"]
+[Result "1-0"]
+[FEN "8/ppp5/pkp5/3b4/1K6/P6r/8/8 b - - 0 1"]
+[SetUp "1"]
+[MisereResult "0-1"]
+[Reason "checkmate"]
+[OpeningPly "1"]
+
+1... Bb3 2. a4 Ba2 3. a5# 1-0
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "24.1"]
+[White "A"]
+[Black "B"]
+[Result "0-1"]
+[FEN "8/8/8/8/1N6/7r/2QB1PPP/k5K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1-0"]
+[Reason "checkmate"]
+[OpeningPly "0"]
+
+1. Qc7 Rb3 2. Qf7 Rb1+ 3. Be1 Rb2 4. Bc3 Kb1 5. Kh1 Ra2 6. Nc6 Rc2 7. Qf5 Kc1 8. Na5 Rb2 9. Bd4 Rb1 10. Qc2+ Kxc2# 0-1
+
+[Event "Misere Chess"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "24.2"]
+[White "B"]
+[Black "A"]
+[Result "1/2-1/2"]
+[FEN "8/8/8/8/1N6/7r/2QB1PPP/k5K1 w - - 0 1"]
+[SetUp "1"]
+[MisereResult "1/2-1/2"]
+[Reason "stalemate"]
+[OpeningPly "0"]
+
+1. gxh3 1/2-1/2

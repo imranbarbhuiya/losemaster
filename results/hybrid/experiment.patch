@@ -1,0 +1,11 @@
+--- a/engine/eval.blood
++++ b/engine/eval.blood
+@@ -58,6 +58,6 @@
+     let b = describe(p, p.turn ^ 1, them, us)
+-    if net.active { return inference(net, a, b) }
+     if (p.side[0] & ~p.piece[KING]) == 0 || (p.side[1] & ~p.piece[KING]) == 0 { return 0 }
+     let lead = activity(a) - activity(b)
+-    let score = lead + (prior(a) - prior(b)) / 3
++    let positional = if net.active { inference(net, a, b) } else { prior(a) - prior(b) }
++    let score = lead + positional / 3
+     if lead > 250 { score += pawn_net(p, p.turn, a.x[8]) }

@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "a": "./trap.exe",
+    "a_option": [],
+    "b": "selfmate/bin/selfmate.exe",
+    "b_option": [],
+    "nodes": 400,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": true,
+    "pairs": 24,
+    "seed": 49,
+    "out": "selfmate-tactics"
+  },
+  "wdl_a": [
+    22,
+    26,
+    0
+  ],
+  "reasons": {
+    "checkmate": 22,
+    "fifty_moves": 9,
+    "repetition": 9,
+    "insufficient": 2,
+    "stalemate": 6
+  },
+  "repetition_rate": 0.1875,
+  "score_a": 0.7291666666666666,
+  "ci95": [
+    0.4519453556279221,
+    1
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 4.76837158203125e-07,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    2,
+    22,
+    0
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "a": "./exchange.exe",
+    "a_option": [],
+    "b": "selfmate/bin/selfmate.exe",
+    "b_option": [],
+    "nodes": 400,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": true,
+    "pairs": 24,
+    "seed": 49,
+    "out": "exchange-selfmate-tactics"
+  },
+  "wdl_a": [
+    21,
+    27,
+    0
+  ],
+  "reasons": {
+    "checkmate": 21,
+    "repetition": 14,
+    "fifty_moves": 4,
+    "insufficient": 3,
+    "stalemate": 6
+  },
+  "repetition_rate": 0.2916666666666667,
+  "score_a": 0.71875,
+  "ci95": [
+    0.44152868896125547,
+    0.9959713110387445
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 9.5367431640625e-07,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    3,
+    21,
+    0
+  ]
+}

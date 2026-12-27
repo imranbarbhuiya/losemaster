@@ -1,0 +1,46 @@
+{
+  "settings": {
+    "a": "./hybrid.exe",
+    "a_option": [
+      "EvalFile=models/first.rw"
+    ],
+    "b": "./exchange.exe",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 64,
+    "seed": 9127,
+    "out": "hybrid"
+  },
+  "wdl_a": [
+    5,
+    122,
+    1
+  ],
+  "reasons": {
+    "repetition": 54,
+    "checkmate": 6,
+    "stalemate": 1,
+    "fifty_moves": 52,
+    "insufficient": 15
+  },
+  "repetition_rate": 0.421875,
+  "score_a": 0.515625,
+  "ci95": [
+    0.49627114288845126,
+    0.5349788571115488
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.21875,
+  "pair_counts_0_to_4": [
+    0,
+    1,
+    58,
+    5,
+    0
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "a": "./pawn.exe",
+    "a_option": [],
+    "b": "selfmate/bin/selfmate.exe",
+    "b_option": [],
+    "nodes": 400,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": true,
+    "pairs": 24,
+    "seed": 49,
+    "out": "pawn-selfmate-tactics"
+  },
+  "wdl_a": [
+    23,
+    25,
+    0
+  ],
+  "reasons": {
+    "checkmate": 23,
+    "repetition": 12,
+    "fifty_moves": 6,
+    "insufficient": 2,
+    "stalemate": 5
+  },
+  "repetition_rate": 0.25,
+  "score_a": 0.7395833333333334,
+  "ci95": [
+    0.46236202229458884,
+    1
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 2.384185791015625e-07,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    1,
+    23,
+    0
+  ]
+}

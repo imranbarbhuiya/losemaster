@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "a": "./build/rookweft",
+    "a_option": [],
+    "b": ".local/rivals/fairy/misere",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": null,
+    "depth": null,
+    "movetime": 5,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 32,
+    "seed": 181,
+    "out": "results/fairy"
+  },
+  "wdl_a": [
+    0,
+    61,
+    3
+  ],
+  "reasons": {
+    "stalemate": 21,
+    "insufficient": 14,
+    "repetition": 4,
+    "fifty_moves": 22,
+    "checkmate": 3
+  },
+  "repetition_rate": 0.0625,
+  "score_a": 0.4765625,
+  "ci95": [
+    0.4497323765586416,
+    0.5033926234413584
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.25,
+  "pair_counts_0_to_4": [
+    0,
+    3,
+    29,
+    0,
+    0
+  ]
+}

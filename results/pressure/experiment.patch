@@ -1,0 +1,43 @@
+diff --git a/engine/eval.blood b/engine/eval.blood
+index a2bc0c7..ceb7ee0 100644
+--- a/engine/eval.blood
++++ b/engine/eval.blood
+@@ -54,8 +54,36 @@ fn prior(f: Features) -> i32 {
+ fn evaluate(p: Board, net: Network) -> i32 {
++    // A bare king cannot deliver check. Prefer keeping a route to
++    // selfmate over taking the opponent's last piece. Terminal checks
++    // are handled in search before this heuristic is consulted.
++    if (p.side[0] & ~p.piece[KING]) == 0 || (p.side[1] & ~p.piece[KING]) == 0 {
++        return 0
++    }
+     let us = control(p, p.turn)
+     let them = control(p, p.turn ^ 1)
+     let a = describe(p, p.turn, us, them)
+     let b = describe(p, p.turn ^ 1, them, us)
+-    if net.active { return inference(net, a, b) }
+-    prior(a) - prior(b)
++    let base = if net.active { inference(net, a, b) } else { prior(a) - prior(b) }
++    base + pressure(p, p.turn, a) - pressure(p, p.turn ^ 1, b)
++}
++
++// Estimate how easily an enemy could give a check the king cannot
++// answer. An enemy checking piece must be able to reach the square,
++// and we prefer squares where another defender cannot take it.
++fn pressure(p: Board, color: u64, f: Features) -> i32 {
++    if f.x[8] >= 3 { return 0 }
++    let us = p.side[color]
++    let them = p.side[color ^ 1]
++    let k = us & p.piece[KING]
++    let free = ~(us | them)
++    let major = them & p.piece[QUEEN]
++    let sideways = straight((them & p.piece[ROOK]) | major, free)
++    let slant = diagonal((them & p.piece[BISHOP]) | major, free)
++    let checks = (straight(k, free) & sideways) | (diagonal(k, free) & slant)
++        | (knight(k) & knight(them & p.piece[KNIGHT]))
++    let enemy_pawns = them & p.piece[PAWN]
++    let step = if color == 0 { enemy_pawns >> 8 } else { enemy_pawns << 8 }
++    let pawn_targets = pawn_hits(k, color) & ((step & free) | (pawn_hits(enemy_pawns, color ^ 1) & us))
++    let reach = ((checks | pawn_targets) & ~them & ~king(k)).popcount().to_i32()
++    let blocked = if f.x[8] == 0 { 4i32 } else { 3 - f.x[8] }
++    blocked * (std.num.min(3i32, reach) * 12 + std.num.min(1i32, reach) * 19)
+ }
