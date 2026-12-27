@@ -103,7 +103,7 @@ fn next_context(prev: u64, hash: u64) -> u64 {
 }
 
 // A score is always for the side about to move. Being in check with no
-// response scores positively. There is no stand-pat in forced zugzwang.
+// response scores positively. Exact mode searches every legal move to its horizon.
 fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i32, high: i32,
           extensions: u64, past: u64) -> i32 needs { std.os.Libc, WinPipe, std.sys.Stdio } {
     if exhausted(s, mut bus) {
@@ -117,7 +117,29 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
     if draw || ply >= MAX_PLY - 1 || (depth <= 0 && (!in_check || extensions == 0)) {
         if !any_legal(p) { return if in_check { WIN - ply.to_i32() } else { 0 } }
         if draw { return 0 }
-        return evaluate(p, s.net)
+        let value = evaluate(p, s.net)
+        // At a quiet horizon a piece about to be recaptured is often
+        // overvalued. Extend exchanges only in the selective search.
+        if in_check || !s.reduced || depth <= -4 || ply >= MAX_PLY - 1 || value >= high {
+            return value
+        }
+        let captures = Moves {}
+        generate(p, mut captures)
+        let lower = std.num.max(low, value)
+        s.line[s.offset + ply] = hash
+        for i in 0..captures.n {
+            let m = captures.items[i]
+            if victim(m) == 0 && promotion(m) == 0 { continue }
+            let q = play(p, m)
+            if checked(q, p.turn) { continue }
+            // Captures and promotions reset the reversible history.
+            let score = -search(mut s, mut bus, q, depth - 1, ply + 1, -high, -lower, extensions, 0)
+            if s.aborted { return 0 }
+            if score > value { value = score }
+            if value >= high { break }
+            if value > lower { lower = value }
+        }
+        return value
     }
     let extend = in_check && extensions != 0
     let d = if extend { depth + 1 } else { depth }
