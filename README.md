@@ -10,9 +10,11 @@ The default evaluator keeps active pieces and looks for a blocked enemy pawn tha
 
 ## Playing strength
 
-Against Fairy-Stockfish in misère mode, Losemaster forced **98.Re3 Kf5 99.Qe6+ Kf4 100.Ng5 hxg5#** in [game 27.1](results/scout-fairy/games.pgn). Black had exactly one legal reply at each step. From all 128 ordinary openings at 5,000 nodes per move, Scout scored 2 wins, 251 draws and 3 losses. It won the separate tactical match, 22 wins to 13 with 13 draws. The full games leave overall strength against Fairy-Stockfish unresolved.
+Losemaster beat Fairy-Stockfish in a [512-game misère match](results/lock-fresh/) at **1,000 nodes per move**. It won 14, drew 497 and lost 1. The score was 51.27% with an approximate 95% interval of 50.46–52.08% and an exact paired p-value of 0.00171. The engines played both sides of 256 new openings. We [fixed the positions, build and test](https://github.com/imranbarbhuiya/losemaster/commit/93e774c) before the match.
 
-The [match report](results/losemaster.md) includes conditions, uncertainty, replay commands and unsuccessful experiments.
+The result depends on the budget and openings. At [5,000 nodes per move](results/lock-fairy/) on the original 128 openings, Losemaster won 2, drew 254 and lost 0. Two decisive pairs give too little evidence to establish an advantage at that budget. The [match report](results/losemaster.md) includes the hardware, replay commands, tactical games, statistical methods and unsuccessful experiments.
+
+In [game 66.1](results/lock-bullet/games.pgn#L1694), Fairy-Stockfish had only one legal move on each of its last 13 turns. Losemaster promoted a pawn, then sacrificed the new queen with **62.Qg6+** to force **62...hxg6#**. Run `python tools/verify.py results/lock-bullet --lines` to replay all five wins from that match.
 
 ## Build and play
 

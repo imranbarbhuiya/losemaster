@@ -4,6 +4,10 @@ The [original matches](README.md) used the same game rules and the earlier name 
 
 ## Fairy-Stockfish
 
+**Lock** (`dd1e3a4`) won the [independent test](#independent-opening-test) at 1,000 nodes per move. On the original 128 openings at [5,000 nodes per move](lock-fairy/), Lock won two games, drew 254 and lost none (50.39%, approximate 95% interval 49.83–50.95%, paired p = 0.5). It is still unclear which engine is stronger with a larger search budget. Use `--a ./lock.exe --pairs 128 --seed 181 --nodes 5000` with the Fairy-Stockfish options below. The earlier versions and controls follow.
+
+### Scout
+
 In the first [64-game match](scout-fairy/games.pgn) with revision `f5df7bc`, Losemaster won one game and drew 63. The score was 50.78% with an approximate 95% interval of 49.18% to 52.38% and paired p = 1. This was a forced win from a normal opening. It does not establish overall superiority.
 
 The [settings](scout-fairy/summary.json) use the same 32 opening pairs, seed 181 and 5,000 nodes per move as the earlier [all-draw match](exchange-fairy/summary.json). We used the [same pinned Windows executable and misère network](README.md#external-opponents) with 16 MiB of hash and one thread. Before play, we verified both SHA-256 digests and checked the reported network name and positive mate-in-one score on the short UCI example. The network is a test dependency of the opponent only.
@@ -37,9 +41,11 @@ In game 66.1 the first such move came after **50.Rxe1**. White marched its pawn 
 
 ### Independent opening test
 
-For the next comparison, fix the Lock build (`dd1e3a4`) against the same opponent with `--fresh --pairs 256 --seed 1906 --nodes 1000`. All 512 games count. Use the two-sided paired test at 5%. The 1,000-node limit was selected after seeing Scout’s results on the original suite. No game from that suite contributes to this test.
+The [pre-match plan](https://github.com/imranbarbhuiya/losemaster/commit/93e774c) fixed the Lock build (`dd1e3a4`), the opponent, `--fresh --pairs 256 --seed 1906 --nodes 1000` and the two-sided paired test at 5%. All 512 games count. The 1,000-node limit was selected after seeing Scout’s results on the original suite. No game from that suite contributes to this test.
 
 The [generator](../tools/match.py) plays eight quiet plies with pawns, knights and bishops. It prefers central squares and minor-piece development, excludes captures, checks and moves onto pawn attacks and removes duplicates against the original 128 positions. Neither engine evaluates or selects these lines. The [test](../tests/test_match.py) pins the 256 positions before shuffling. Conclusions apply to this opening distribution and budget.
+
+In the [games](lock-fresh/games.pgn), Lock won **14**, drew **497** and lost **1**. Its [score](lock-fresh/summary.json) was 51.27% (approximate 95% interval 50.46–52.08%, exact paired p = 0.00171). It won 13 opening pairs, including a sweep of both colors in pair 186, tied 242 and lost one. Of its 14 wins, 12 ended with an a- or h-pawn capture, one with a d-pawn capture and one with a queen capture. Every legal last move gave mate in all 15 decisive games. A win in this setting gives no general Elo estimate.
 
 ### Starting position
 
@@ -85,8 +91,10 @@ python tools/match.py --a ./lure.exe --b ./safe.exe --pairs 64 --seed 1977 --nod
 python tools/match.py --a ./scout.exe --b ./safe.exe --pairs 64 --seed 1977 --nodes 5000 --out replay-scout-safe
 python tools/match.py --a ./scout.exe --b "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe" --b-option EvalFile=misere-c488fb592f7b.nnue --b-option "Use NNUE=true" --b-option "Move Overhead=0" --b-option Threads=1 --b-option Hash=16 --pairs 32 --seed 181 --nodes 5000 --out replay-scout-fairy
 python tools/verify.py replay-scout-fairy
+python tools/match.py --a ./lock.exe --b "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe" --b-option EvalFile=misere-c488fb592f7b.nnue --b-option "Use NNUE=true" --b-option "Move Overhead=0" --b-option Threads=1 --b-option Hash=16 --fresh --pairs 256 --seed 1906 --nodes 1000 --out replay-lock-fresh
+python tools/verify.py replay-lock-fresh --lines
 python tools/match.py --a ./guard.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-guard-scout
 python tools/match.py --a ./lock.exe --b ./scout.exe --pairs 64 --seed 777 --nodes 5000 --out replay-lock-scout
 ```
 
-Scores count wins plus half the draws, divided by games. Intervals use the [paired method](README.md#match-protocol) over opening pairs. The two-sided randomization test independently swaps A and B within each pair. Results are exploratory, with no adjustment for multiple trials. Shared openings across matches mean their game counts cannot be pooled as independent evidence.
+Scores count wins plus half the draws, divided by games. Intervals use the [paired method](README.md#match-protocol) over opening pairs. The two-sided randomization test independently swaps A and B within each pair. Development matches are exploratory, with no adjustment for multiple trials. The independent opening test used a single prespecified comparison. Shared openings across matches mean their game counts cannot be pooled as independent evidence.
