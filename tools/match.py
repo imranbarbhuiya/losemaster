@@ -50,11 +50,49 @@ def openings(tactical=False):
     return boards
 
 
+def fresh_openings():
+    """An independent set of 256 short lines. No engine scores select moves."""
+    rng = random.Random(902781)
+    seen = {board.epd() for board in openings()}
+    boards = []
+    for _ in range(10000):
+        board = chess.Board()
+        for _ in range(8):
+            moves = []
+            for move in sorted(board.legal_moves, key=chess.Move.uci):
+                piece = board.piece_type_at(move.from_square)
+                if piece not in (chess.PAWN, chess.KNIGHT, chess.BISHOP):
+                    continue
+                if board.is_capture(move) or board.gives_check(move):
+                    continue
+                if piece != chess.PAWN and chess.square_rank(move.from_square) not in (0, 7):
+                    continue
+                # Favor central pawns and minor piece development, but allow
+                # quieter flanks. Avoid offering a piece to an enemy pawn.
+                if board.attackers_mask(not board.turn, move.to_square) & board.pawns:
+                    continue
+                central = chess.square_file(move.to_square) in range(2, 6)
+                weight = 1 + 3 * central + 2 * (piece != chess.PAWN)
+                moves.extend([move] * weight)
+            if not moves:
+                break
+            board.push(rng.choice(moves))
+        if board.ply() != 8 or board.is_game_over() or board.epd() in seen:
+            continue
+        seen.add(board.epd())
+        boards.append(board)
+        if len(boards) == 256:
+            return boards
+    raise ValueError("could not generate 256 distinct fresh openings")
+
+
 def starting_positions(settings):
     """Choose a shuffled slice, or one color-reversed pair without a book."""
-    if settings.get("startpos"):
-        if settings.get("tactics"):
-            raise ValueError("the initial position and tactical suite are mutually exclusive")
+    if sum(bool(settings.get(k)) for k in ("startpos", "tactics", "fresh")) > 1:
+        raise ValueError("choose a single starting suite")
+    if settings.get("fresh"):
+        suite = fresh_openings()
+    elif settings.get("startpos"):
         suite = [chess.Board()]
     else:
         suite = openings(settings.get("tactics", False))
@@ -240,6 +278,7 @@ def main():
     parser.add_argument("--timeout", type=positive, default=30, help="watchdog seconds outside clock mode")
     starting = parser.add_mutually_exclusive_group()
     starting.add_argument("--tactics", action="store_true", help="start from the composed selfmate positions")
+    starting.add_argument("--fresh", action="store_true", help="independently generated eight-ply openings")
     starting.add_argument("--startpos", action="store_true", help="one pair from the initial board, no opening moves")
     parser.add_argument("--pairs", type=positive, help="default 64 for openings, 24 for tactics, 1 for startpos")
     parser.add_argument("--skip", type=int, default=0,

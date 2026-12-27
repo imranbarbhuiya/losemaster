@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import asynccontextmanager, redirect_stderr, redirect_stdout
+import hashlib
 from io import StringIO
 import json
 from pathlib import Path
@@ -37,6 +38,23 @@ class Scoring(unittest.TestCase):
         for board in boards:
             self.assertTrue(board.is_valid())
             self.assertIsNone(match.outcome(board))
+
+    def test_fresh_openings(self):
+        boards = match.fresh_openings()
+        encoded = "".join(b.epd() + "\n" for b in boards).encode()
+        self.assertEqual(hashlib.sha256(encoded).hexdigest(),
+                         "95b595bc9348ab6d0d4f3a5e6077e7c200209ac6ac4aa97fc897aafe3244bcb5")
+        epds = {b.epd() for b in boards}
+        self.assertEqual(len(boards), 256)
+        self.assertEqual(len(epds), 256)
+        self.assertTrue(epds.isdisjoint(b.epd() for b in match.openings()))
+        for b in boards:
+            self.assertTrue(b.is_valid())
+            self.assertEqual(b.ply(), 8)
+            self.assertEqual(b.occupied.bit_count(), 32)
+            self.assertIsNone(match.outcome(b))
+        with self.assertRaises(ValueError):
+            match.starting_positions(dict(fresh=True, tactics=True, seed=1, pairs=1))
 
     def test_mate_and_draws(self):
         mate = position("f3 e5 g4 Qh4#")

@@ -31,6 +31,12 @@ We extended the run to all 128 openings by playing the [remaining 96 pairs](scou
 
 At [1,000 nodes per move](scout-bullet/), Scout won five games and drew 251 with the same 128 openings (50.98%, approximate 95% interval 50.10–51.86%, paired p = 0.0625). With only five informative pairs, the approximate interval is optimistic. We use the exact paired test to judge the result. Use `--pairs 128 --seed 181 --nodes 1000` with the same opponent settings.
 
+### Independent opening test
+
+For the next comparison, fix the Lock build (`dd1e3a4`) against the same opponent with `--fresh --pairs 256 --seed 1906 --nodes 1000`. All 512 games count. Use the two-sided paired test at 5%. The 1,000-node limit was selected after seeing Scout’s results on the original suite. No game from that suite contributes to this test.
+
+The [generator](../tools/match.py) plays eight quiet plies with pawns, knights and bishops. It prefers central squares and minor-piece development, excludes captures, checks and moves onto pawn attacks and removes duplicates against the original 128 positions. Neither engine evaluates or selects these lines. The [test](../tests/test_match.py) pins the 256 positions before shuffling. Conclusions apply to this opening distribution and budget.
+
 ### Starting position
 
 With no opening moves supplied, we played one pair at each of [1,000](start-1000/), [2,000](start-2000/), [5,000](start-5000/), [10,000](start-10000/), [20,000](start-20000/) and [50,000](start-50000/) nodes per move. Both colors drew at every budget except 20,000, where Scout lost one and drew one. These are deterministic examples of a single position and cannot estimate playing strength. Use `--startpos --pairs 1 --seed 1` instead of the opening options and set the corresponding node limit.
