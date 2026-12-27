@@ -4,9 +4,13 @@ A single-threaded UCI engine for **misère chess**, written in [Blood](https://b
 
 The search assumes the opponent will refuse to give mate whenever they have a better option. A useful piece can be worth keeping if it lets you check, pin, or block escape squares. A passed pawn can become a queen that forces the opponent's last move.
 
+One finish from [round 7.1](results/pawn/games.pgn) shows what that means. White played **61.Ne2+ Kf2 62.Ng3!**. The knight offered itself to the h-pawn without giving check. Black had exactly one legal move, **62...hxg3#**. White won by receiving mate.
+
+The default evaluator keeps active pieces and looks for a blocked enemy pawn that could capture next to Rookweft’s king and deliver mate. In two successive matches from ordinary openings, enemy pawns delivered 18 of the 20 wins. The [match report](results/README.md) includes the draws, losses, opponents, test conditions and failed experiments. The trained evaluator remains optional. Neither the standalone network nor a blend with the hand-built evaluation established a gain in match play.
+
 ## Build and play
 
-Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and a host Clang. The Makefile defaults to one compiler worker, `/usr/bin/clang` and `blood` on PATH, preferring an isolated installation at `.local/toolchain/blood` if present. The executable uses POSIX polling for UCI input.
+Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and a host Clang. The Makefile defaults to one compiler worker, `/usr/bin/clang` and `blood` on PATH, preferring an isolated installation at `.local/toolchain/blood` if present. The executable polls POSIX stdin on macOS and uses PeekNamedPipe for UCI pipes on Windows. On Windows x64, use the official Blood package with Clang and Visual Studio Build Tools, set BLOOD_JOBS to 1 and run `blood build --release -o rookweft.exe`. The Windows console itself is not a pipe. Use a UCI client for interactive stop commands.
 
 ```sh
 make BLOOD=/path/to/blood
@@ -23,7 +27,12 @@ position fen 8/8/1Q6/2n5/k1N5/2b5/NR6/KB6 w - - 0 1
 go mate 1
 ```
 
-White can force Black to mate with **Qb3+** (`b6b3`). Black's only answer is **Nxb3#**. This position comes from the [Selfmate documentation](https://github.com/Jammies13/selfmate#analyze-a-position). The tests independently enumerate every legal first move and response.
+White can force Black to mate with **Qb3+** (`b6b3`). Black's only answer is **Nxb3#**. This position comes from the [Selfmate documentation](https://github.com/Jammies13/selfmate#analyze-a-position). The tests independently enumerate every legal first move and response. To replay the finish from round 7.1, enter the following commands.
+
+```text
+position fen 8/8/4P3/P7/4Q2p/2B2P1P/7K/5kNR w - - 1 61
+go mate 2
+```
 
 To play from the initial position, use `position startpos`, then `go movetime 1000`. Send the complete move history on subsequent turns, for example `position startpos moves e2e4 e7e5`. Repetition detection depends on that history.
 
@@ -39,7 +48,9 @@ To play from the initial position, use `position startpos`, then `go movetime 10
 
 Blood implements bitboards, prefix-fill slider attacks, legal filtering, position history, iterative deepening, principal variation search, move ordering, a transposition table, time management and neural inference. A stored move can order a position seen via another history. Reusing its score requires matching the reversible history signature, halfmove clock, search mode and check extension budget.
 
-Normal search uses late move reductions. It can overlook a move. Tactical tests use exhaustive reply enumeration for short forced finishes. The tests and tournament driver use the independent Python chess library as referee.
+Normal search tries up to two moves of forcing checks and king immobilizations first. It accepts a line only when every legal defense ends in selfmate. The main search uses late move reductions and follows captures and promotions up to four extra plies at a quiet horizon. Static evaluation there assumes a side can preserve its position. That assumption can fail in zugzwang. Use `go mate N` to check a short finish without these heuristics.
+
+The tactical suite includes 24 original selfmates in two. The checker independently confirms that each has exactly one winning first move and no shorter win. Run `.venv/bin/python tools/tactics.py --lines` to see the continuations against every defense. The tests and tournament driver use the independent Python chess library as referee.
 
 ```sh
 uv venv --python 3.12
@@ -51,8 +62,24 @@ The six move-generation references are the [Chess Programming Wiki perft positio
 
 ## Training
 
-All training examples come from the engine's own games. The sampler plays a random legal opening, then uses limited search with occasional exploratory moves. Its 180-ply cap marks unfinished training games as neutral. The match runner has no such cap. No outside engine, network, opening book, or evaluation database supplies training targets.
+All training examples come from the engine's own games. The first model used 3,000 games with 48 decisive finishes, yielding 392,663 training positions and 43,671 validation positions. The sampler plays a random legal opening, then uses limited search with occasional exploratory moves. Its 180-ply cap marks unfinished training games as neutral. The match runner has no such cap. No outside engine, network, opening book, or evaluation database supplies training targets.
 
-The Python trainer uses PyTorch on one CPU thread. It fits a shared 20-input, 16-unit ReLU network to both sides and subtracts their outputs. Inputs include pieces, mobility, attackers, king flight squares, blockers and advanced pawns. Targets mix future search scores with game results and give more weight to decisive finishes. Every tenth game is held out as a unit for model selection. Validation error measures target fit, not strength.
+The Python trainer uses PyTorch on one CPU thread. It fits a shared 20-input, 16-unit ReLU network to both sides and subtracts their outputs. Inputs include pieces, mobility, attackers, king flight squares, blockers and advanced pawns. Targets mix future search scores with game results and give more weight to decisive finishes. Every tenth game is held out as a unit for model selection. Validation error measures how closely the model fits the targets. Match play measures strength.
 
 The RW1 text format contains 320 input weights, 16 biases and 16 output weights. Integer inference in Blood folds feature scaling into the input weights and uses a 64-bit sum. Python tests compare the resulting values against an independent implementation. Training and match scripts are unnecessary to run the engine.
+
+Reproduce the first model with the baseline commit `ef6fe84` and the pinned Python packages. The seed controls the generator. The generator uses a private search state and the hand-built evaluation, independent of the UCI EvalFile setting.
+
+```sh
+mkdir -p .local
+printf 'sample 3000 512 85913\nquit\n' | build/rookweft > .local/train.txt
+.venv/bin/python training/train.py .local/train.txt .local/retrained.rw
+```
+
+The included [model report](models/first.json) records the training and validation counts, random seed, selected epoch and SHA-256 digests. A different platform or math library may change the last few digits. Use the [match records](results/README.md) for evidence on play.
+
+## Endgames
+
+`audit3` checks an invariant for three pieces. Put the extra piece on White's side, and enumerate both kings with a pawn, knight, bishop, rook or queen. Exclude overlapping pieces, adjacent kings, back-rank pawns and checks on the side that just played. For each of 881,784 placements with White to move, either no move exists or at least one legal move avoids giving mate. Color reversal covers Black. Promotions stay within the set and captures by the bare king leave two kings. Castling rights can only add choices.
+
+A bare king cannot legally give check. The side with the extra piece can therefore always decline to mate, and neither side can force a selfmate from a nonterminal three-piece position. Already checkmated positions are an exception. This argument does not apply to four or more pieces.

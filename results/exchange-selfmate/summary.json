@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "a": "./build/rookweft",
+    "a_option": [],
+    "b": ".local/rivals/selfmate/bin/selfmate",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "pairs": 32,
+    "skip": 0,
+    "seed": 181,
+    "out": "results/exchange-selfmate"
+  },
+  "wdl_a": [
+    9,
+    55,
+    0
+  ],
+  "reasons": {
+    "stalemate": 17,
+    "repetition": 16,
+    "fifty_moves": 22,
+    "checkmate": 9
+  },
+  "repetition_rate": 0.25,
+  "score_a": 0.5703125,
+  "ci95": [
+    0.5289269989791658,
+    0.6116980010208342
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.00390625,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    23,
+    9,
+    0
+  ]
+}
