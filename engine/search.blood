@@ -28,6 +28,9 @@ struct Search {
     interactive: bool = true
     choice: u64 = 0
     reduced: bool = true
+    passing: bool = false
+    improved: bool = false
+    root_score: i32 = 0
 }
 
 fn new_search(mb: u64) -> Search {
@@ -171,10 +174,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
     // In crowded positions cut off clear material wins in narrow windows.
     let selective = s.reduced && !in_check && ply > 0 && high == low + 1
         && low > -6000 && high < 6000 && (p.side[0] | p.side[1]).popcount() >= 12
-    if selective && depth <= 3 {
-        let base = evaluate(p, s.net)
-        if base >= high + 115 * depth && any_legal(p) { return base }
-    }
+
     let extend = in_check && extensions != 0
     let d = if extend { depth + 1 } else { depth }
     let left = if extend { extensions - 1 } else { extensions }
@@ -183,7 +183,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
     let hint = if tt.hash == hash { tt.best } else { 0u64 }
     let context = if p.half == 0 { 0u64 } else { past }
     let mode = if s.reduced { bit(63) } else { 0u64 }
-    let signature = context ^ (p.half << 48) ^ (left << 58) ^ mode
+    let signature = (if s.passing { bit(62) } else { 0u64 }) ^ context ^ (p.half << 48) ^ (left << 58) ^ mode
     // A longer proof may exceed the requested "go mate" horizon.
     let depth_ok = if s.reduced { tt.depth >= d } else { tt.depth == d }
     if ply > 0 && hint != 0 && depth_ok && tt.context == signature {
@@ -191,11 +191,42 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         if tt.bound == 1 || (tt.bound == 2 && value >= high) || (tt.bound == 3 && value <= low) { return value }
     }
     s.line[s.offset + ply] = hash
+    if selective {
+        let base = evaluate(p, s.net)
+        if depth <= 4 && base >= high + 88 * depth && any_legal(p) { return base }
+        // Test a pass only in crowded positions with mobile pieces.
+        // Never cross a pass when checking repetitions or reusing scores.
+        if depth >= 3 && base >= high && !s.passing && p.half < 80
+            && (p.side[p.turn] & ~(p.piece[KING] | p.piece[PAWN])).popcount() >= 2
+            && any_legal(p) {
+            let skip = p
+            skip.turn ^= 1
+            skip.ep = 0
+            skip.half = 0
+            s.passing = true
+            let bound = -search(mut s, mut bus, skip, depth - 3 - depth / 5, ply + 1, -high, -low, 0, 0)
+            s.passing = false
+            if s.aborted { return 0 }
+            if bound >= high && bound < WIN - 500 { return bound }
+        }
+    }
     let next = next_context(context, hash)
     let moves = Moves {}
     generate(p, mut moves)
     let order = [0i32; 256]
     for i in 0..moves.n { order[i] = rank_move(s, p, moves.items[i], hint, ply) }
+    if s.reduced {
+        let danger = pawn_hits(p.piece[PAWN] & p.side[p.turn ^ 1], p.turn ^ 1)
+        for i in 0..moves.n {
+            let m = moves.items[i]
+            if mover(m) == PAWN || mover(m) == KING || m == hint { continue }
+            if (bit(dst(m)) & danger) != 0 && worth(mover(m)) > worth(victim(m)) {
+                order[i] -= 610000
+            } else if (bit(src(m)) & danger) != 0 {
+                order[i] += 120000
+            }
+        }
+    }
     let alpha = low
     let best = -INF
     let pick = 0u64
@@ -217,9 +248,9 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
             score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
         } else {
             let quiet = victim(m) == 0 && promotion(m) == 0
-            let reduce = s.reduced && tried >= 4 && d >= 3 && !in_check && quiet
+            let reduce = s.reduced && tried >= 3 && d >= 3 && !in_check && quiet
                          && !checked(q, q.turn) && m != s.killers[ply] && alpha > -WIN + 500
-            let cut = if reduce { if tried > 9 && d >= 4 { 2i32 } else { 1i32 } } else { 0i32 }
+            let cut = if reduce { if tried > 7 && d >= 4 { 2i32 } else { 1i32 } } else { 0i32 }
             score = -search(mut s, mut bus, q, d - 1 - cut, ply + 1, -alpha - 1, -alpha, left, next)
             if !s.aborted && score > alpha && (reduce || score < high) {
                 score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
@@ -230,7 +261,11 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         if score > best {
             pick = m
             best = score
-            if ply == 0 { s.choice = m }
+            if ply == 0 {
+                s.choice = m
+                s.root_score = best
+                s.improved = tried > 1
+            }
         }
         if score > alpha { alpha = score }
         if alpha >= high {
@@ -316,8 +351,17 @@ fn think(mut s: Search, mut bus: Input, game: Game, limits: Limits, report: bool
     }
     let d = 1i32
     while d <= limits.depth {
+        s.improved = false
         let value = search(mut s, mut bus, game.board, d, 0, -INF, INF, limits.checks, past)
-        if s.aborted { break }
+        if s.aborted {
+            // A completed full-window re-search has beaten the previous
+            // PV move, even though other root moves remain unsearched.
+            if s.improved && s.reduced {
+                answer = Choice { best: s.choice, score: s.root_score, depth: d }
+                if report { info(answer, (std.perf.now_ns() - start) / 1000000, s.nodes)? }
+            }
+            break
+        }
         if s.choice == 0 { break }
         answer = Choice { best: s.choice, score: value, depth: d }
         let elapsed = (std.perf.now_ns() - start) / 1000000
