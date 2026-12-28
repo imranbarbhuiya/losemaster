@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "losemaster",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "losemaster.parbez.me", "custom_domain": true }],
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash" },
+}

@@ -1,5 +1,7 @@
 # Losemaster
 
+[Play Losemaster](https://losemaster.parbez.me/) · [Solve puzzles](https://losemaster.parbez.me/#puzzles) · [Analyze a position](https://losemaster.parbez.me/#analysis)
+
 A single-threaded UCI engine for **misère chess**, written in [Blood](https://blood-lang.org/). Both sides want to be checkmated. All normal chess moves, including castling, promotion and en passant, are legal. The king still has to escape check. Giving mate loses, receiving mate wins, and stalemate is a draw.
 
 The search assumes the opponent will refuse to give mate whenever they have a better option. A useful piece can be worth keeping if it lets you check, pin, or block escape squares. A passed pawn can become a queen that forces the opponent's last move.
@@ -41,6 +43,14 @@ The separate [Checks trial](results/deep.md#follow-up-tests-for-checks) won [gam
 ### A forced finish at 1,000 nodes
 
 In [game 66.1](results/lock-bullet/games.pgn#L1694), Fairy-Stockfish had only one legal move on each of its last 13 turns. Losemaster promoted a pawn, then sacrificed the new queen with **62.Qg6+** to force **62...hxg6#**. Run `python tools/verify.py results/lock-bullet --lines` to replay all five wins from that match.
+
+## Play in a browser
+
+[The website](https://losemaster.parbez.me/) uses the Blood engine compiled to WebAssembly. Choose a side and press Start game, or make the first move as White. Tap a piece and then a destination, or drag between squares. The game and puzzle progress are stored locally in that browser. Download a PGN from the moves list to keep a copy. Its `MisereResult` tag gives the variant winner. The standard `Result` tag records the orthodox score for compatibility.
+
+All three difficulty settings use Space. Easy searches up to 1,000 nodes per turn, Medium 10,000 and Hard 50,000. These are search budgets without a rating calibration. Hard is the starting-position setting described above. The analysis board can also use Classic (the default native search) or DeepSearch. It accepts FEN, lets you play either side and can start a game with the displayed position and history. Evaluation scores use each profile’s own scale, from the side to move. A positive score favors that side receiving mate.
+
+A separate worker runs [the engine](web/engine/bridge.blood) and keeps its search state between turns. The React interface uses chess.js to check moves, adjudicate draws and display notation. Puzzle play uses the [24 verified keys](tests/tactics.txt) and tests each finishing move against all legal replies. There is no remote chess service. See [the web build instructions](web/README.md) to run it locally.
 
 ## Build and play
 

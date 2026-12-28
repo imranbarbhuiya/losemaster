@@ -1,0 +1,6 @@
+Package {
+    name: "losemaster"
+    src: "src"
+    entry: "losemaster.create"
+    ffi: Ffi { symbols: ["losemaster_*"] }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "losemaster-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "bun test --max-concurrency 1",
+    "deploy": "bun run build && bun run test && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "6.0.1",
+    "chess.js": "1.4.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  }
+}

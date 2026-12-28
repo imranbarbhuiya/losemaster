@@ -1,0 +1,43 @@
+namespace losemaster
+
+// Search runs in a dedicated Web Worker with a fixed node budget. The
+// browser cancels it by discarding the worker. No native pipes or UCI logs.
+struct Input {}
+bundle WinPipe = { std.sys.Stdio }
+fn stop_requested(mut _bus: Input, _wait: bool) -> bool { false }
+fn send(_s: str) fails { std.sys.IoError } {}
+
+// Keep history heuristics and the same 16 MiB hash setting as native UCI.
+@export("losemaster_create")
+pub fn create(profile: u32) -> u64 {
+    let state = new_search(16)
+    state.space = profile == 2
+    state.deep = profile != 0
+    state.interactive = false
+    std.hot.box_new(move state)
+}
+
+@export("losemaster_drop")
+pub fn destroy(handle: u64) {
+    std.hot.box_drop<Search>(handle)
+}
+
+@export("losemaster_play")
+pub fn play_turn(handle: u64, input: [u8], nodes: u32, mut output: [u8]) -> u32 {
+    if nodes == 0 { return 0 }
+    let line = std.text.from_utf8_slice(input) ?? ""
+    let .Some(game) = position(line.split(" ")) else { return 0 }
+    let state = std.hot.box_take<Search>(handle)
+    let bus = Input {}
+    let limits = Limits { nodes: nodes.to_u64() }
+    let choice = Choice {}
+    provide { std.sys.Host, std.os.Libc } {
+        choice = think(mut state, mut bus, game, limits, true) ?? Choice {}
+    }
+    let used = state.nodes
+    std.hot.box_put(handle, move state)
+    let response = "${notation(choice.best)} ${choice.depth} $used ${choice.score}"
+    if response.len() > output.len() { return 0 }
+    let _ = std.slice.copy_bytes(mut output, response)
+    response.len().to_u32()
+}

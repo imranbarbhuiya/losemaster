@@ -3,3 +3,7 @@
 __pycache__/
 .blood/
 build/
+web/node_modules/
+web/dist/
+web/.wrangler/
+web/engine/losemaster.wasm
