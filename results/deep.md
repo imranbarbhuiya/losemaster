@@ -60,6 +60,10 @@ In [game 27.2](net-end/games.pgn#L799), Fairy-Stockfish had just one legal move 
 
 ### Comparison with the default engine
 
+[Lock](lock-end/) also beat Fairy-Stockfish on the same 32 Windows positions (10 wins, 54 draws and no losses, 57.81%, approximate 95% interval 53.55–62.08%, paired p = 0.00195). It won ten games with the queen and drew every game on the weaker side. To reproduce this control, use the Net endgame command below with `--a ./lock.exe` and a new output directory.
+
+The difference between the two engines was smaller than either one's lead over Fairy-Stockfish. Net scored better on six pairs, the same on 25 and worse on one. The estimated gain of 3.91 percentage points has an approximate 95% interval from −0.15 to +7.96 points (exact paired p = 0.125). Run `python tools/verify.py results/net-end --compare results/lock-end` to reproduce this calculation.
+
 At 50,000 nodes on Apple M3, [Net vs Lock](net-deep/) scored 12 wins, 38 draws and 14 losses (48.44%, approximate 95% interval 45.23–51.64%, paired p = 0.625). Use `--nodes 50000 --endgames --seed 347 --skip 64 --pairs 32`. Both players won from opposite colors in several pairs. The result gives no basis to promote Net over Lock. Lock remains the default. Use `setoption name DeepSearch value true` to try Net in the same UCI executable.
 
 In the earlier [starting-board loss](lock-start-50000/games.pgn), Black had to promote on move 106. Both queen and rook allow **107.Qa6+ Ke4 108.Qe6+ Kd3 109.Qd1+** followed by a forced mating capture. At 50,000 nodes from that position the default engine chose a queen and Net chose a bishop. Independent enumeration with [winning_keys](../tools/tactics.py) found no three-move selfmate after either minor promotion. This only proves the short defense. The [regression test](../tests/test_search.py) checks the forcing line and the choice of a minor piece.
@@ -104,9 +108,15 @@ One example explains the limits of emergency defense. In [game 7.1 of Net’s Wi
 
 [Window](window-lock/experiment.patch) starts from Checks and uses aspiration windows, countermove ordering and history-dependent reductions for late quiet moves. On Apple M3 it [scored 9 wins, 115 draws and 4 losses against Lock](window-lock/) at 5,000 nodes with seed 1248 (51.95%, approximate 95% interval 49.09–54.82%, paired p = 0.2734). At 50,000 nodes against Fairy-Stockfish, it [drew both games from the initial board](window-start/) and [drew 22 and lost two](window-open/) on the same 12 openings as Net (`--seed 181 --skip 8 --pairs 12`). The score was 45.83% (conservative 95% interval 6.63–85.04%, paired p = 0.5). Compared directly on the same opening pairs, Window did worse on one and tied the rest. It remains an experiment.
 
-### Follow-up plan for Checks
+### Follow-up tests for Checks
 
-The generated opening in round 8 of the Windows trial left the black queen open to capture. Both engines played 5.Bxd8 as White. Checks won with White and held a draw with Black. This is evidence of conversion from an advantageous position. To check whether it carries over, we fixed a separate Apple M3 trial on 16 hand-written opening pairs with the same Checks build, the pinned Apple Silicon Fairy-Stockfish, `--nodes 50000 --seed 181 --pairs 16`, and no `--fresh` flag. We will report every game. This small test is exploratory. We also compare Checks against Lock on 64 hand-written pairs with 5,000 nodes and seed 1248, the same screen as the earlier candidates.
+Checks scored **one win, 30 draws and one loss** in [32 Windows games](checks-open/) against Fairy-Stockfish (50.00%, conservative 95% interval 16.05–83.95%, paired p = 1). Use the Windows opponent command below with `--a ./checks.exe --nodes 50000 --fresh --seed 1906 --skip 16 --pairs 16` in place of the endgame settings.
+
+In [game 8.1](checks-open/games.pgn#L186), the generated opening **1.c4 e6 2.d4 Nc6 3.Bg5 Bd6 4.Nc3 a6** left Black’s queen exposed. Both engines took it with **5.Bxd8** as White. Losemaster converted this advantage and held a draw with Black in game 8.2. At move 65 it pinned down the black king, then marched its h-pawn to promotion. Fairy-Stockfish had exactly one legal move on each of its last 13 turns. After **75.h8=Q Kd4 76.Qa3 Kc4 77.Rb5**, Black had to play **77...axb5#**. In game 9.1 Fairy-Stockfish won with seven compulsory replies.
+
+We [specified a separate trial](https://github.com/imranbarbhuiya/losemaster/commit/a6d7baa) on 16 hand-written opening pairs with the same Checks build, the pinned Apple Silicon Fairy-Stockfish, `--nodes 50000 --seed 181 --pairs 16`, and no `--fresh` flag. None of these positions gives the first player an immediate queen capture by a pawn, knight, bishop or rook. This small test is exploratory.
+
+On Apple M3 the [comparison with Lock](checks-lock/) on 64 hand-written pairs at 5,000 nodes and seed 1248 produced 4 wins, 118 draws and 6 losses for Checks (49.22%, approximate 95% interval 46.43–52.01%, paired p = 0.7813). Checks remains a separate experiment.
 
 ## Replaying engine decisions
 
@@ -117,6 +127,13 @@ python tools/replay.py results/deep-confirm/games.pgn 17.1 --engine build/losema
 ```
 
 The integrated engine reproduced all 76 decisions in that game on Apple M3. To build the separate Checks trial from a Git clone containing the original Lock revision, run `make checks`. This rebuilds the historical source with just the archived Checks patch under `build/checks`. The resulting executable is `build/losemaster-checks`. The main source tree and default executable are unchanged.
+
+On Apple M3 the rebuilt Checks binary matched all 73 decisions in the Windows win. Substituting the default engine failed the check at move nine. To reproduce the positive test from a full clone, use the following commands.
+
+```sh
+make checks
+python tools/replay.py results/checks-open/games.pgn 8.1 --engine build/losemaster-checks --nodes 50000
+```
 
 ## Reproduction
 

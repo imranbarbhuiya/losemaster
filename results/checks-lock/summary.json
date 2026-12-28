@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "a": "build/losemaster-checks",
+    "a_option": [],
+    "b": ".local/deep/lock",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": false,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 1248,
+    "out": ".local/deep/checks-lock"
+  },
+  "wdl_a": [
+    4,
+    118,
+    6
+  ],
+  "reasons": {
+    "repetition": 64,
+    "fifty_moves": 37,
+    "checkmate": 10,
+    "insufficient": 15,
+    "stalemate": 2
+  },
+  "repetition_rate": 0.5,
+  "score_a": 0.4921875,
+  "ci95": [
+    0.464301238197542,
+    0.520073761802458
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.78125,
+  "pair_counts_0_to_4": [
+    1,
+    4,
+    55,
+    4,
+    0
+  ]
+}
