@@ -14,7 +14,9 @@ Of the other settings, 33 drew twice. Trials 111 and 149 each lost one and drew 
 
 Both live matches, on [Apple M3](space-start/) and [Windows x64](space-windows/), produced exactly the same two games as the development trial. We also replayed all 405 Losemaster decisions on the Mac against the recorded Windows moves. These runs test reproducibility. They give just one selected opening pair, with a paired p-value of 1 and a score interval covering 0–100%.
 
-The [White game](space-start/games.pgn#L12) began **1.c4 e6 2.Nc3 d5**. Material was level after 15 moves. From this same board with an empty hash and 50,000 nodes, DeepSearch chose **16.Rf3** and Space chose **16.f5**. The [regression test](../tests/test_search.py) checks both choices. Whether **16.Rf3** could also win is unknown. White offered both knights with **17.Nxf7** and **19.Nxd5**, then gave up a bishop with **24.Bg6+**. After **24...Nxg6** White was five pawn units behind. **25.g8=Q+** put White three ahead, and by move 30 the lead was seven. The new queen was White’s original f-pawn. **29.Rxb7+** forced Black to block with **29...Qc7**. After **30.Qxf8+**, Black had to play **30...Kd7**, leaving White to take the queen with **31.Qxc7+**.
+The [White game](space-start/games.pgn#L12) began **1.c4 e6 2.Nc3 d5**. Material was level after 15 moves. From this same board with an empty hash and 50,000 nodes, DeepSearch chose **16.Rf3** and Space chose **16.f5**. The [regression test](../tests/test_search.py) checks both choices. Whether **16.Rf3** could also win is unknown.
+
+White offered both knights with **17.Nxf7** and **19.Nxd5**, then gave up a bishop with **24.Bg6+**. After **24...Nxg6** White was five pawn units behind. **25.g8=Q+** put White three ahead, and by move 30 the lead was seven. The new queen was White’s original f-pawn. **29.Rxb7+** forced Black to block with **29...Qc7**. After **30.Qxf8+**, Black had to play **30...Kd7**, leaving White to take the queen with **31.Qxc7+**.
 
 In the finish, Black had exactly one legal move on each of its final six turns. After **79.b3**, the black king had no legal move. White’s pawns on a4 and h2 blocked both black pawn pushes. The only move left was **79...hxg2#**. The king on f2 defended g2, so White could not capture the pawn. The game does not establish a forced win from move one.
 
@@ -34,7 +36,32 @@ We also measured Space’s material minus its opponent’s after Black’s 30th 
 
 ## Cross-check against Fairy-Stockfish
 
-At 50,000 nodes, repeat the [12 earlier hand-written opening pairs](net-lines/) with Space using the same Mac opponent, network, seed 181 and skip 8. On Windows also repeat the [16 generated opening pairs](net-open/) with the original seed 1906 and no skip. Compare finished games and, separately, the change in material after move 30 for each opening pair. These openings have been used before. This is an exploratory cross-check at the target budget.
+We reused two earlier samples at **50,000 nodes per move**. The hand-written set uses [12 openings](net-lines/) with seed 181 and skip 8. The generated set uses [16 openings](net-open/) with seed 1906 and no skip. Both Space samples ran on the i7 with the Windows BMI2 build. We count each opening once per color.
+
+We had planned to run the hand-written set on the Mac. The shared machine slowed down, so we also ran the same set on Windows. We stopped the Mac repeat after six complete pairs. Those [12 games](space-mac-repeat.pgn) match the first 12 Windows games exactly. The earlier DeepSearch hand-written run used the Apple Silicon executable, so we give descriptive results for that comparison. The generated opening comparison used the same Windows executable and settings for both runs. Both samples are exploratory.
+
+| Openings | Space W–D–L | Score | 95% bounds | Paired p | Space material | DeepSearch material |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Hand-written](space-pc-lines/) | 1–19–4 | 43.75% | 4.54–82.96% | 0.375 | −1.96 | −2.42 |
+| [Generated](space-open/) | 0–31–1 | 48.44% | 14.48–82.39% | 1 | −1.47 | −2.56 |
+
+The bounds use [Hoeffding’s inequality](README.md#match-protocol) over opening pairs. Material is the average lead in pawn units at move 30. Both profiles were behind Fairy-Stockfish on average. Across the 16 generated opening pairs, Space scored better than DeepSearch twice, the same 13 times and worse once. The difference was +1.56 percentage points (95% bounds −66.34 to +69.47, paired p = 1). The change in material was +1.09 pawns (paired p = 0.086). Neither difference clears the 5% threshold. On the hand-written openings, DeepSearch previously scored 0–23–1, better than Space despite a larger material deficit.
+
+The 56 games produced a total of one win, 50 draws and five losses. We have a reproducible win from the starting position, with no evidence of an overall lead at this budget.
+
+### Converting a rook advantage
+
+In [game 5.1](space-pc-lines/games.pgn#L116) the opening already included **4.Qxh8**, so White had already taken a rook before the engines began playing. Both engines got to play White. Space won with White and drew as Black. In the [earlier game](net-lines/games.pgn#L116) DeepSearch drew with White. The first difference was on move 15, when Space played **h4** and DeepSearch chose **Kd2**. In the Space win, Black had only one legal move on each of the last 12 turns. The last four replies show how White could wait for Black’s d-pawn to advance before forcing the a-pawn to capture.
+
+> 73.Qb4 d4 74.Ra1 d3 75.Ng2 d2 76.Qb3+ axb3#
+
+### A queen trap in the first opening
+
+In [game 1.2](space-pc-lines/games.pgn#L25) of the hand-written sample, Losemaster had Black. After **57...Qh4 58.Bf2** the black queen was trapped. We enumerated all 25 legal replies, including nine queen moves. In every case White could legally capture the queen immediately. In the game Black played **58...Qxf2** and White answered **59.Qxf2**. The game ended with **208.Qg1+ Rxg1#**, a win for Fairy-Stockfish. This is a failure case for future development. Losing the queen does not by itself prove a forced loss.
+
+```text
+position fen 1r4k1/1r3p1p/5Pp1/3p2P1/1p3QPq/pP6/P1P2B2/K4BR1 b - - 26 58
+```
 
 ## Reproduction
 
@@ -60,4 +87,14 @@ python tools/match.py --a build/losemaster --a-option Space=true \
 python tools/verify.py build/comparison --material-at 30
 ```
 
-For the 12-pair Fairy-Stockfish cross-check, replace `--startpos --seed 1 --pairs 1 --out build/start` with `--seed 181 --skip 8 --pairs 12 --out build/lines` in the first match command. For the Windows match, use `--fresh --seed 1906 --pairs 16 --out build/open` with the Windows executable names.
+For the 12-pair Fairy-Stockfish cross-check, use `./release.exe` and `fairy-stockfish_x86-64-bmi2.exe` on Windows and replace `--startpos --seed 1 --pairs 1 --out build/start` with `--seed 181 --skip 8 --pairs 12 --out build/lines` in the first match command. For the 16-pair generated sample, use `--fresh --seed 1906 --pairs 16 --out build/open` with the Windows executable names.
+
+Audit the archived games from the project root. The last command compares the runs with matching opponent commands, openings and settings. It subtracts the DeepSearch material margin from the Space margin in each game and groups both colors by opening before testing the difference.
+
+```sh
+python tools/verify.py results/space-start --lines
+python tools/verify.py results/space-deep --material-at 30
+python tools/verify.py results/space-pc-lines --lines --material-at 30
+python tools/verify.py results/net-lines --material-at 30
+python tools/verify.py results/space-open --compare results/net-open --material-at 30
+```

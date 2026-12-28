@@ -44,7 +44,7 @@ fn describe(p: Board, color: u64, ours: u64, theirs: u64) -> Features {
 }
 
 // Extra terms for the Space profile. Score from the perspective of c.
-fn middlegame(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
+priv fn middlegame(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
     let own = p.side[c]
     let enemy = p.side[c ^ 1]
     let pawns = p.piece[PAWN] & own
@@ -104,7 +104,7 @@ fn middlegame(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
 
 // Keep the pieces needed to force replies. Mobility that can be taken
 // away by an enemy pawn counts for little.
-fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool, space: bool) -> i32 {
+priv fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool, space: bool) -> i32 {
     let own = p.side[c]
     let enemy = p.side[c ^ 1]
     let pawns = p.piece[PAWN] & own
@@ -198,7 +198,7 @@ fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool, space: bool) 
         + (pawns & (255u64 << (48 - 40 * c))).popcount().to_i32() * 142
 }
 
-fn evaluate(p: Board, net: Network, deep: bool, space: bool) -> i32 {
+priv fn evaluate(p: Board, net: Network, deep: bool, space: bool) -> i32 {
     let us = control(p, p.turn)
     let them = control(p, p.turn ^ 1)
     if net.active {

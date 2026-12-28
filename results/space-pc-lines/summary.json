@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "a": "./release.exe",
+    "a_option": [
+      "Space=true"
+    ],
+    "b": "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 50000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": false,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 12,
+    "skip": 8,
+    "seed": 181,
+    "out": "space-pc-lines"
+  },
+  "wdl_a": [
+    1,
+    19,
+    4
+  ],
+  "reasons": {
+    "stalemate": 12,
+    "checkmate": 5,
+    "fifty_moves": 3,
+    "repetition": 4
+  },
+  "repetition_rate": 0.16666666666666666,
+  "score_a": 0.4375,
+  "ci95": [
+    0.04544986215015728,
+    0.8295501378498427
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 0.375,
+  "pair_counts_0_to_4": [
+    0,
+    4,
+    7,
+    1,
+    0
+  ]
+}

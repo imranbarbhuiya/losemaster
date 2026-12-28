@@ -18,11 +18,15 @@ The result depends on the budget and openings. At [5,000 nodes per move](results
 
 With the experimental [Space option](results/space.md), Losemaster **beat Fairy-Stockfish as White in 79 moves and drew as Black** from the initial board. Neither engine received opening moves. In the [win](results/space-start/games.pgn#L12), White promoted with **25.g8=Q+** and eventually forced **79...hxg2#**. We chose this setting after trying 36 configurations on the initial board. Both games repeated exactly on Windows and macOS. That establishes reproducibility on this board only.
 
+In [56 more games](results/space.md#cross-check-against-fairy-stockfish) from 28 openings, Space won once, drew 50 and lost five. Against DeepSearch at 5,000 nodes it scored [10 wins, 237 draws and nine losses](results/space-deep/). Neither comparison established a general gain. To try the profile, send `setoption name Space value true` before `position startpos` and `go nodes 50000`.
+
 Losemaster won both blocked-pawn endgame matches with the experimental `DeepSearch` option. The [confirmation match](results/deep.md#confirmation-match) used 24 reserved positions (exact paired p = 0.00391). The [opening matches](results/deep.md) give no evidence of an overall lead at this budget. Each row counts games from Losemaster’s perspective.
 
 | Build | Starting positions | Wins | Draws | Losses |
 | --- | --- | ---: | ---: | ---: |
 | Space | [Initial board](results/space-start/) | 1 | 1 | 0 |
+| Space | [Hand-written openings](results/space-pc-lines/) | 1 | 19 | 4 |
+| Space | [Generated openings](results/space-open/) | 0 | 31 | 1 |
 | DeepSearch | [Initial board](results/net-start/) | 0 | 2 | 0 |
 | DeepSearch | [Hand-written openings](results/net-lines/) | 0 | 23 | 1 |
 | DeepSearch | [Generated openings](results/net-open/) | 0 | 30 | 2 |
