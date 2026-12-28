@@ -3,7 +3,9 @@
 import argparse
 from collections import Counter
 import json
+import math
 from pathlib import Path
+import statistics
 
 import chess
 import chess.pgn
@@ -46,11 +48,36 @@ def forced_line(board, opening_plies):
     return board.move_stack[len(pos.move_stack):]
 
 
-def audit(path, show_lines=False):
+def material_at(board, number, side):
+    """Material for side minus its opponent after Black's move, or at an earlier finish."""
+    if number < 1 or 2 * number < board.ply() - len(board.move_stack):
+        raise ValueError("requested move precedes this game")
+    pos = board.copy()
+    while pos.ply() > 2 * number:
+        pos.pop()
+    return sum(weight * (len(pos.pieces(piece, side)) - len(pos.pieces(piece, not side)))
+               for piece, weight in enumerate((1, 3, 3, 5, 9), start=chess.PAWN))
+
+
+def material_report(values):
+    """Treat an opening pair as one observation. Material is a diagnostic only."""
+    if not values or len(values) % 2:
+        raise ValueError("expected complete opening pairs")
+    totals = [a + b for a, b in zip(values[::2], values[1::2])]
+    avg = statistics.mean(totals) / 2
+    report = {"mean_pawns_a": avg, "paired_p_two_sided": sign_flip(totals)}
+    if len(totals) >= 30 and len(set(totals)) > 1:
+        margin = 2.05 * statistics.stdev(totals) / (2 * math.sqrt(len(totals)))
+        report["approximate_ci95"] = [avg - margin, avg + margin]
+    return report
+
+
+def audit(path, show_lines=False, material_move=None):
     stats = json.loads((path / "summary.json").read_text())
     args = stats["settings"]
     book = starting_positions(args)
     points = []
+    material = []
     scores = Counter()
     reasons = Counter()
     forced = Counter()
@@ -74,6 +101,8 @@ def audit(path, show_lines=False):
                 board.push(move)
             if outcome(board) != (h["Result"], h["MisereResult"], h["Reason"]):
                 raise ValueError(f"invalid result or forfeit for game {index + 1}")
+            if material_move is not None:
+                material.append(material_at(board, material_move, h["White"] == "A"))
             reasons[h["Reason"]] += 1
             pts = 1
             if board.is_checkmate():
@@ -104,6 +133,9 @@ def audit(path, show_lines=False):
             raise ValueError(f"incorrect {key}")
     print(f"{2 * len(points)} games verified. Forced final replies: A {forced['A']}/{scores[2]}, "
           f"B {forced['B']}/{scores[0]}.")
+    if material_move is not None:
+        print(f"Material after move {material_move} or at an earlier finish")
+        print(json.dumps(material_report(material), indent=2))
     return args, points
 
 
@@ -139,7 +171,9 @@ if __name__ == "__main__":
     parser.add_argument("--lines", action="store_true", help="print finishes with only one legal reply per turn")
     parser.add_argument("--compare", type=Path, metavar="BASELINE",
                         help="compare with another match against B on the same opening pairs")
+    parser.add_argument("--material-at", type=int, metavar="N",
+                        help="measure A's material lead in pawns after move N in this match")
     args = parser.parse_args()
-    result = audit(args.path, args.lines)
+    result = audit(args.path, args.lines, args.material_at)
     if args.compare:
         print(json.dumps(compare(result, audit(args.compare)), indent=2))

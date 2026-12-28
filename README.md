@@ -12,14 +12,17 @@ The default evaluator keeps active pieces and looks for a blocked enemy pawn tha
 
 Losemaster beat Fairy-Stockfish in a [512-game misère match](results/lock-fresh/) at **1,000 nodes per move**. It won 14, drew 497 and lost 1. The score was 51.27% with an approximate 95% interval of 50.46–52.08% and an exact paired p-value of 0.00171. The engines played both sides of 256 new openings. We [fixed the positions, build and test](https://github.com/imranbarbhuiya/losemaster/commit/93e774c) before the match.
 
-The result depends on the budget and openings. At [5,000 nodes per move](results/lock-fairy/) on the original 128 openings, Losemaster won 2, drew 254 and lost 0. At [five milliseconds per move](results/lock-time/) it won 1, drew 127 and lost 0. Neither result establishes a lead. In the [starting-position games](results/losemaster.md#starting-position), Fairy-Stockfish beat Losemaster as White at 50,000 nodes per move. The [match report](results/losemaster.md) includes the hardware, replay commands, tactical games, statistical methods and unsuccessful experiments.
+The result depends on the budget and openings. At [5,000 nodes per move](results/lock-fairy/) on the original 128 openings, Losemaster won 2, drew 254 and lost 0. At [five milliseconds per move](results/lock-time/) it won 1, drew 127 and lost 0. Neither result establishes a lead. In the [earlier starting-position games](results/losemaster.md#starting-position), Fairy-Stockfish beat Losemaster as White at 50,000 nodes per move. The [match report](results/losemaster.md) includes the hardware, replay commands, tactical games, statistical methods and unsuccessful experiments.
 
 ### Fairy-Stockfish at 50,000 nodes per move
+
+With the experimental [Space option](results/space.md), Losemaster **beat Fairy-Stockfish as White in 79 moves and drew as Black** from the initial board. Neither engine received opening moves. In the [win](results/space-start/games.pgn#L12), White promoted with **25.g8=Q+** and eventually forced **79...hxg2#**. We chose this setting after trying 36 configurations on the initial board. Both games repeated exactly on Windows and macOS. That establishes reproducibility on this board only.
 
 Losemaster won both blocked-pawn endgame matches with the experimental `DeepSearch` option. The [confirmation match](results/deep.md#confirmation-match) used 24 reserved positions (exact paired p = 0.00391). The [opening matches](results/deep.md) give no evidence of an overall lead at this budget. Each row counts games from Losemaster’s perspective.
 
 | Build | Starting positions | Wins | Draws | Losses |
 | --- | --- | ---: | ---: | ---: |
+| Space | [Initial board](results/space-start/) | 1 | 1 | 0 |
 | DeepSearch | [Initial board](results/net-start/) | 0 | 2 | 0 |
 | DeepSearch | [Hand-written openings](results/net-lines/) | 0 | 23 | 1 |
 | DeepSearch | [Generated openings](results/net-open/) | 0 | 30 | 2 |
@@ -69,6 +72,7 @@ To play from the initial position, use `position startpos`, then `go movetime 10
 - The match convention adjudicates the third occurrence and 100 reversible half-moves automatically, with checkmate taking priority. Timeouts and illegal moves forfeit. The engine also detects ordinary insufficient material.
 - `setoption name Hash value 16` sets the search table size in MiB. Use `setoption name Clear Hash` to empty it.
 - `setoption name DeepSearch value true` enables the experimental search tested at 50,000 nodes. Use `false` to restore the default. Changing the option clears the search table.
+- `setoption name Space value true` adds the experimental middlegame terms and search for threatened pieces. It includes DeepSearch. Turning Space off restores the separate DeepSearch setting. To reproduce the starting games, leave EvalFile empty and use `go nodes 50000`.
 - `setoption name EvalFile value models/first.rw` loads a trained network. Paths are relative to the engine's working directory. An invalid file yields an error and leaves the previous evaluator in place. Use `<empty>` to select the hand-built evaluator.
 - Diagnostic commands include `legal`, `perft 4`, `eval` and `audit3`. Perft ignores draw rules.
 

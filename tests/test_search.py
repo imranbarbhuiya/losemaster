@@ -182,6 +182,53 @@ class Search(unittest.IsolatedAsyncioTestCase):
             board.push_san(forced)
         self.assertTrue(board.is_checkmate())
 
+    async def test_space_profile(self):
+        self.assertIn("option name Space type check default false", self.hello)
+        opening = chess.Board()
+        opening.push_san("Nc3")
+
+        async def evaluation(board):
+            self.send(f"position fen {board.fen()}\neval")
+            return int((await self.until("eval"))[-1].split()[1])
+
+        self.send("setoption name DeepSearch value true")
+        normal = await evaluation(opening)
+        self.send("setoption name Space value true\nucinewgame\nsetoption name Hash value 16")
+        # A blocked c-pawn is bad for White. Score is from Black's perspective.
+        score = await evaluation(opening)
+        self.assertGreater(score, normal)
+        self.assertEqual(await evaluation(opening.mirror()), score)
+        self.send("setoption name Space value invalid")
+        await self.until("info string invalid Space value")
+        self.assertEqual(await evaluation(opening), score)
+        self.send("setoption name Space value false")
+        self.assertEqual(await evaluation(opening), normal)
+
+    async def test_space_start_and_finish(self):
+        self.send("setoption name Space value true\nucinewgame")
+        first, info = await self.go(chess.Board(), "nodes 50000")
+        self.assertEqual(first, "c2c4")
+        self.assertTrue(info)
+        for line in info:
+            fields = line.split()
+            self.assertLessEqual(int(fields[fields.index("nodes") + 1]), 50000)
+
+        # The six compulsory replies in the win from the initial board.
+        board = chess.Board("2Q5/8/8/p7/P2P3p/2Q5/1P4PP/3k2K1 w - - 0 74")
+        for key, reply in zip("Qd3+ Qe3+ Kh1 Qec1+ Q8c4+ b3".split(),
+                              "Ke1 Kd1 h3 Ke2 Kf2 hxg2#".split(), strict=True):
+            if key == "b3":
+                solutions = forced_selfmates(board)
+                self.assertEqual(solutions["b2b3"], ["h3g2"])
+                move, info = await self.go(board, "nodes 50000")
+                self.assertIn(move, solutions)
+                self.assertIn("score mate 1 ", info[-1])
+            board.push_san(key)
+            self.assertEqual(list(board.legal_moves), [board.parse_san(reply)])
+            board.push_san(reply)
+        self.assertTrue(board.is_checkmate())
+        self.assertEqual(board.turn, chess.WHITE)
+
     async def test_deep_underpromotion(self):
         # In the original no-book loss, promoting to queen or rook gave
         # White a forced selfmate in three. Both minor pieces defend it.

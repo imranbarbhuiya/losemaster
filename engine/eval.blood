@@ -43,9 +43,68 @@ fn describe(p: Board, color: u64, ours: u64, theirs: u64) -> Features {
     f
 }
 
+// Extra terms for the Space profile. Score from the perspective of c.
+fn middlegame(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
+    let own = p.side[c]
+    let enemy = p.side[c ^ 1]
+    let pawns = p.piece[PAWN] & own
+    let knights = p.piece[KNIGHT] & own
+    let bishops = p.piece[BISHOP] & own
+    let rooks = p.piece[ROOK] & own
+    let queens = p.piece[QUEEN] & own
+    let k = p.piece[KING] & own
+    let free = ~(own | enemy)
+    let safe = ~(pawn_hits(p.piece[PAWN] & enemy, c ^ 1) | own)
+    let value = 0i32
+
+    // Leave room for pawn breaks, in particular on the c-file.
+    let relative = 56u64 * c
+    let home = pawns & (if c == 0 { 0x3c00u64 } else { 0x3c000000000000u64 })
+    let front = if c == 0 { home << 8 } else { home >> 8 }
+    value -= (front & (bishops | knights)).popcount().to_i32() * 10
+    if (front & bit(18 ^ relative) & knights) != 0 { value -= 36 }
+    if (pawns & bit(26 ^ relative)) != 0 {
+        value += 26
+        if (pawns & bit(27 ^ relative)) != 0 { value += 20 }
+    }
+
+    // Count squares reached by at least two different piece types.
+    let them = enemy & p.piece[KING]
+    let orth = straight(them, free)
+    let diag = diagonal(them, free)
+    let n = knight(knights)
+    let b = diagonal(bishops, free)
+    let r = straight(rooks, free)
+    let q = straight(queens, free) | diagonal(queens, free)
+    let hits = pawn_hits(pawns, c)
+    let twice = hits & n
+    hits |= n
+    twice |= hits & b
+    hits |= b
+    twice |= hits & r
+    hits |= r
+    twice |= hits & q
+    hits |= q
+    let zone = king(them)
+    let half = if c == 0 { 0xffffffff00000000u64 } else { 0xffffffffu64 }
+    value += 2 * ((hits & half).popcount().to_i32() + (q & safe).popcount().to_i32())
+    value += 10 * (twice & enemy).popcount().to_i32()
+    value += 22 * (twice & zone).popcount().to_i32()
+
+    // Count checking destinations once. Pins can make these unavailable.
+    let checks = (orth & r) | (diag & b) | ((orth | diag) & q) | (knight(them) & n)
+    value += 32 * std.num.min(3i32, (checks & free & ~theirs).popcount().to_i32())
+    value -= 22 * (theirs & own & ~ours & ~(k | pawns)).popcount().to_i32()
+    value -= 8 * (theirs & king(k)).popcount().to_i32()
+    if (enemy & p.piece[QUEEN]) != 0 {
+        value += 12 * (king(k) & pawns).popcount().to_i32()
+    }
+    value
+}
+
 // Keep the pieces needed to force replies. Mobility that can be taken
 // away by an enemy pawn counts for little.
-fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool) -> i32 {
+fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool, space: bool) -> i32 {
     let own = p.side[c]
     let enemy = p.side[c ^ 1]
     let pawns = p.piece[PAWN] & own
@@ -88,6 +147,9 @@ fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool) -> i32 {
     value += (minor & ~theirs & center).popcount().to_i32() * 4
     value += (rooks & ours).popcount().to_i32() * 10
     let shelter = king(k) & own & ~p.piece[QUEEN]
+    if space && (own | enemy).popcount() >= 14 {
+        value += middlegame(p, c, ours, theirs)
+    }
     let pressure = (king(k) & theirs & ~ours).popcount().to_i32()
     if major != 0 {
         value -= pressure * (4 + 3 * pressure)
@@ -136,14 +198,14 @@ fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool) -> i32 {
         + (pawns & (255u64 << (48 - 40 * c))).popcount().to_i32() * 142
 }
 
-fn evaluate(p: Board, net: Network, deep: bool) -> i32 {
+fn evaluate(p: Board, net: Network, deep: bool, space: bool) -> i32 {
     let us = control(p, p.turn)
     let them = control(p, p.turn ^ 1)
     if net.active {
         return inference(net, describe(p, p.turn, us, them), describe(p, p.turn ^ 1, them, us))
     }
     if (p.side[0] & ~p.piece[KING]) == 0 || (p.side[1] & ~p.piece[KING]) == 0 { return 0 }
-    let lead = potential(p, p.turn, us, them, deep) - potential(p, p.turn ^ 1, them, us, deep)
+    let lead = potential(p, p.turn, us, them, deep, space) - potential(p, p.turn ^ 1, them, us, deep, space)
     let score = lead + 13
     if lead > 380 { score += cage(p, p.turn, us, them, lead, deep) }
     if lead < -380 { score -= cage(p, p.turn ^ 1, them, us, -lead, deep) }

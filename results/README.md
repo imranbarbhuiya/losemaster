@@ -2,7 +2,7 @@
 
 A win means Rookweft got checkmated. A game won by either engine ends at checkmate, even if the loser had no legal alternative. Each pair starts from the same position with colors reversed.
 
-For the later builds, see the [Losemaster results](losemaster.md) and [50,000-node matches against Fairy-Stockfish](deep.md).
+For the later builds, see the [Losemaster results](losemaster.md), [50,000-node matches against Fairy-Stockfish](deep.md) and [Space starting-position games](space.md).
 
 ## Original playing strength
 

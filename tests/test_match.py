@@ -117,6 +117,20 @@ class Scoring(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing pairs"):
             verify.compare(a, (settings, b[1][1:]))
 
+    def test_middlegame_material(self):
+        b = position("e4 d5 exd5 Qxd5 Nc3 Qxg2")
+        self.assertEqual(verify.material_at(b, 2, chess.WHITE), 0)
+        self.assertEqual(verify.material_at(b, 3, chess.BLACK), 1)
+        self.assertEqual(verify.material_at(b, 30, chess.WHITE), -1)
+        self.assertEqual(b.ply(), 6)
+        with self.assertRaises(ValueError):
+            verify.material_at(chess.Board(b.fen()), 1, chess.BLACK)
+        report = verify.material_report([4, -2] * 6)
+        self.assertEqual(report["mean_pawns_a"], 1)
+        self.assertEqual(report["paired_p_two_sided"], 2 / 64)
+        with self.assertRaises(ValueError):
+            verify.material_report([1, 0, 2])
+
     def test_paired_stats(self):
         stats = match.paired_stats([0, 2, 4] * 10)
         self.assertEqual(stats["score_a"], 0.5)
