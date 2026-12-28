@@ -14,6 +14,18 @@ export default defineConfig({
   build: { license: { fileName: 'licenses.txt' } },
   plugins: [
     {
+      name: 'asset-headers',
+      generateBundle(_, bundle) {
+        // Wildcard cache rules also make a transient 404 immutable during a rollout.
+        const headers = readFileSync(new URL('./_headers', import.meta.url), 'utf8')
+        const assets = Object.keys(bundle)
+          .filter((file) => file.startsWith('assets/'))
+          .sort()
+          .map((file) => `\n/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`)
+        this.emitFile({ type: 'asset', fileName: '_headers', source: headers + assets.join('') })
+      },
+    },
+    {
       name: 'font-notice',
       generateBundle() {
         this.emitFile({

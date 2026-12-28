@@ -103,7 +103,9 @@ function Site() {
               title="Star us on GitHub"
             >
               <MarkGithubIcon size={19} aria-hidden="true" />
-              <span>Star<span> us on GitHub</span></span>
+              <span>
+                Star<span className="star-detail"> us on GitHub</span>
+              </span>
             </a>
             <div className="divider" />
             <IconButton

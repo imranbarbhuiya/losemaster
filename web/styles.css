@@ -1112,7 +1112,7 @@ textarea {
   }
 }
 @media (min-width: 723px) and (max-width: 1080px), (max-width: 540px) {
-  .github-star span span {
+  .github-star .star-detail {
     display: none;
   }
   .github-star {
