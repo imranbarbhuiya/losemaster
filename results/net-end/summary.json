@@ -1,0 +1,53 @@
+{
+  "settings": {
+    "a": "./net.exe",
+    "a_option": [],
+    "b": "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 50000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": true,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 32,
+    "skip": 32,
+    "seed": 347,
+    "out": "net-end"
+  },
+  "wdl_a": [
+    15,
+    49,
+    0
+  ],
+  "reasons": {
+    "stalemate": 24,
+    "checkmate": 15,
+    "fifty_moves": 20,
+    "repetition": 5
+  },
+  "repetition_rate": 0.078125,
+  "score_a": 0.6171875,
+  "ci95": [
+    0.5712536196599696,
+    0.6631213803400304
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 6.103515625e-05,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    17,
+    15,
+    0
+  ]
+}

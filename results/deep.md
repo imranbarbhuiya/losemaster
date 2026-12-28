@@ -50,9 +50,27 @@ From the initial board on Apple M3, [Tempo](tempo-start/), [Fort](fort-start/) a
 
 On Windows, [Net](net-open/) drew 30 and lost two from the first 16 generated openings (`--fresh --seed 1906 --pairs 16`). Both losses ended with a compulsory mating move. Neither ordinary opening sample showed an advantage over Fairy-Stockfish.
 
+## Endgames at 50,000 nodes
+
+In the [Windows match](net-end/) against Fairy-Stockfish, Net scored **15 wins, 49 draws and no losses**. It won 15 position pairs and tied 17. The score was 61.72% (approximate paired 95% interval 57.13–66.31%, exact two-sided paired p = 0.000061). This is a result for blocked-pawn endgames. The large advantage in material belongs to a different engine in each game of a pair.
+
+In [game 27.2](net-end/games.pgn#L799), Fairy-Stockfish had just one legal move on each of its final 41 turns. Losemaster promoted a pawn, brought a second queen into play and finished with **109...Qa7+ 110.Kc6 Bb5+ 111.axb5#**. Replay confirms the forced replies without assuming that the engine predicted all 41 in advance. In all 15 wins, every legal final reply gave mate.
+
+### Confirmation plan
+
+Before starting the confirmation, we reserved the last 24 positions in the shuffled set for a single color-reversed match between the integrated Net option and the pinned Apple Silicon Fairy-Stockfish. Use `--a build/losemaster --a-option DeepSearch=true --nodes 50000 --endgames --seed 347 --skip 96 --pairs 24` and the same opponent options as above. All 48 games count. The test requires a positive score difference and a two-sided paired p-value below 0.05. The holdout consists of different positions from the same sampling procedure. It can confirm performance on that type of endgame only.
+
+## Piece placement learned from self-play
+
+[Map](map-confirm/experiment.patch) added a piece-square correction to Net with 14 or more pieces on the board. We fitted the 384 offsets with [NumPy](map-confirm/fit.py) on the first 130 plies of 2,048 games from 16 earlier engine-vs-engine experiments in this repository. All are Losemaster self-play, including games under its earlier name. No opponent games or evaluations supplied labels. The target measures the change in material nine to eighteen plies later, clipped to 380 centipawns in either direction. The fit penalizes extreme values and disagreements between adjacent squares.
+
+The training set had 61,702 unique positions. We assigned whole opening lines to validation by a hash of their moves, leaving 4,969 validation positions. Root mean squared error fell from 171.43 to 169.75 centipawns with the rounded tables and a fitted side-to-move term. In play, Blood adds the integer offsets to the existing evaluation, which has its own tempo term. To regenerate the tables, run `python results/map-confirm/fit.py build/placement.blood` from the project root with the pinned packages and an existing build directory.
+
+On Apple M3, [Map vs Lock](map-confirm/) at 5,000 nodes (`--fresh --seed 6120 --pairs 128`) scored 9 wins, 241 draws and 6 losses (50.59%, approximate 95% interval 49.03–52.14%, paired p = 0.6072). The [two starting-board games](map-start/) at 50,000 nodes against Fairy-Stockfish were a draw and a loss. The improvement on the prediction task did not establish better play.
+
 ## Reproduction
 
-On macOS we used an Apple M3, Blood 0.0.25 release mode with Apple Clang, Python 3.12.14 and chess 1.11.2. The Windows host has an Intel Core i7-12700F, Clang 19.1.5, Python 3.14.10 and chess 1.11.2. We generated Windows x64 IR with the same Blood compiler and used the [Windows link procedure](losemaster.md). Each game starts two new processes with a single search thread and 16 MiB of hash requested per engine. The opponent is the [pinned Fairy-Stockfish build](README.md#external-opponents) with the misère NNUE enabled.
+On macOS we used an Apple M3, Blood 0.0.25 release mode with Apple Clang 21.0.0, Python 3.12.14 and chess 1.11.2. The Windows host has an Intel Core i7-12700F, Clang 19.1.5, Python 3.14.10 and chess 1.11.2. We generated Windows x64 IR with the same Blood compiler and used the [Windows link procedure](losemaster.md). Each game starts two new processes with a single search thread and 16 MiB of hash requested per engine. The opponent is the [pinned Fairy-Stockfish build](README.md#external-opponents) with the misère NNUE enabled.
 
 For example, with the engine sources from `03b51e5`, the patches in this report, Python dependencies and Blood on PATH, run the following. Put the network beside the opponent binary. Replace the binary path with the Windows BMI2 build for the Windows matches. The JSON in each directory gives the exact settings. Paths in those files refer to temporary build locations.
 
@@ -68,4 +86,9 @@ python tools/match.py --a build/net --b "python tools/fairy.py /path/to/fairy-st
   --b-option 'Move Overhead=0' --b-option Threads=1 --b-option Hash=16 \
   --nodes 50000 --pairs 12 --seed 181 --skip 8 --out build/lines
 python tools/verify.py build/lines --lines
+python tools/match.py --a ./net.exe --b "python tools/fairy.py fairy-stockfish_x86-64-bmi2.exe" \
+  --b-option EvalFile=misere-c488fb592f7b.nnue --b-option 'Use NNUE=true' \
+  --b-option 'Move Overhead=0' --b-option Threads=1 --b-option Hash=16 \
+  --nodes 50000 --endgames --seed 347 --skip 32 --pairs 32 --out build/endgames
+python tools/verify.py build/endgames --lines
 ```

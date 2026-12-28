@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "a": ".local/deep/map",
+    "a_option": [],
+    "b": ".local/deep/lock",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": false,
+    "fresh": true,
+    "startpos": false,
+    "pairs": 128,
+    "skip": 0,
+    "seed": 6120,
+    "out": ".local/deep/map-confirm"
+  },
+  "wdl_a": [
+    9,
+    241,
+    6
+  ],
+  "reasons": {
+    "fifty_moves": 105,
+    "repetition": 98,
+    "stalemate": 8,
+    "checkmate": 15,
+    "insufficient": 30
+  },
+  "repetition_rate": 0.3828125,
+  "score_a": 0.505859375,
+  "ci95": [
+    0.49032791140211307,
+    0.5213908385978869
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.60723876953125,
+  "pair_counts_0_to_4": [
+    0,
+    6,
+    113,
+    9,
+    0
+  ]
+}
