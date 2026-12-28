@@ -51,7 +51,9 @@ export function About({ analyze }: { analyze: (line: Line) => void }) {
     <main className="about">
       <section className="story">
         <div className="story-text">
-          <h1>How to win by losing</h1>
+          <h1>
+            How to win <em>by losing</em>
+          </h1>
           <p>
             In misère chess, you win when your opponent checkmates you. They’re trying to do the same thing.
           </p>
@@ -74,7 +76,7 @@ export function About({ analyze }: { analyze: (line: Line) => void }) {
             <RotateCcw /> Replay the last six moves
           </button>
         </div>
-        <figure className="replay iris" ref={replay} aria-label="Losemaster as White against Fairy-Stockfish">
+        <figure className="replay blood" ref={replay} aria-label="Losemaster as White against Fairy-Stockfish">
           <div inert>
             <Chessboard game={game} view="w" last={last?.lan} />
           </div>

@@ -19,9 +19,9 @@ export default defineConfig({
         this.emitFile({
           type: 'asset',
           fileName: 'font-license.txt',
-          source: readFileSync(
-            new URL('./node_modules/@fontsource-variable/plus-jakarta-sans/LICENSE', import.meta.url),
-          ),
+          source: ['@fontsource-variable/plus-jakarta-sans', '@fontsource/cinzel', '@fontsource/bodoni-moda']
+            .map((font) => readFileSync(new URL(`./node_modules/${font}/LICENSE`, import.meta.url), 'utf8'))
+            .join('\n\n'),
         })
       },
     },

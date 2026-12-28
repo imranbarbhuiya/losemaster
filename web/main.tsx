@@ -32,7 +32,7 @@ function resume(): Match | null {
 }
 function Site() {
   const [tab, setTab] = useState(current)
-  const [dark, toggle] = useSaved('dark', false)
+  const [dark, toggle] = useSaved('night', true)
   const [rules, showRules] = useState(false)
   const [match, setMatch] = useState(resume)
   const [analysis, inspect] = useState<Line>({ fen: DEFAULT_POSITION, moves: [] })
@@ -60,6 +60,7 @@ function Site() {
   }, [match])
   useEffect(() => {
     document.documentElement.dataset.mode = dark ? 'dark' : 'light'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#180f17' : '#fffaf1')
   }, [dark])
   function analyze(line: Line) {
     inspect(line)

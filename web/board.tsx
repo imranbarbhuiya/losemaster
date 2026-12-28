@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 're
 import { type Chess, type Color, type Square, type Move } from 'chess.js'
 import { ArrowDownUp, SlidersHorizontal } from 'lucide-react'
 import { Avatar, Piece, colorName, names, other } from './pieces'
-import { Modal, IconButton, useSaved } from './shared'
+import { Modal, IconButton, read, useSaved } from './shared'
 
 type BoardProps = {
   game: Chess
@@ -192,6 +192,11 @@ function Player({ color, player, moves }: { color: Color; player?: Color; moves:
   )
 }
 
+const palettes = ['blood', 'iris', 'sage', 'sky', 'maple']
+// The previous site saved Iris even if the player never opened the settings.
+const previousBoard = read<string>('board', 'iris')
+const initialBoard = previousBoard !== 'iris' && palettes.includes(previousBoard) ? previousBoard : 'blood'
+
 export function Stage({
   game,
   view,
@@ -211,7 +216,7 @@ export function Stage({
   children: ReactNode
 }) {
   const [settings, setSettings] = useState(false)
-  const [theme, setTheme] = useSaved('board', 'iris')
+  const [theme, setTheme] = useSaved('palette', initialBoard)
   const [coords, setCoords] = useSaved('coordinates', true)
   const [guide, setGuide] = useSaved('guide', true)
   return (
@@ -253,7 +258,7 @@ export function Stage({
         <Modal title="Board settings" close={() => setSettings(false)}>
           <p>Board color</p>
           <div className="swatches">
-            {['iris', 'sage', 'sky', 'maple'].map((name) => (
+            {palettes.map((name) => (
               <button
                 key={name}
                 className={name}

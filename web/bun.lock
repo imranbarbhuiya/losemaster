@@ -6,6 +6,8 @@
       "name": "losemaster-web",
       "dependencies": {
         "@fontsource-variable/plus-jakarta-sans": "6.0.1",
+        "@fontsource/bodoni-moda": "6.0.0",
+        "@fontsource/cinzel": "6.0.0",
         "chess.js": "1.4.0",
         "lucide-react": "1.96.0",
         "react": "19.3.1",
@@ -96,6 +98,10 @@
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
     "@fontsource-variable/plus-jakarta-sans": ["@fontsource-variable/plus-jakarta-sans@6.0.1", "", {}, "sha512-aDylK8dyqBBlWfWOppGKFknDvS74qmDEck9b1GhefMFNfVz8pqGgmIsun+QIKKiUgmBu2cPc25jK88GtdiZ0uQ=="],
+
+    "@fontsource/bodoni-moda": ["@fontsource/bodoni-moda@6.0.0", "", {}, "sha512-COl0fOhRD3D+2J0Jv+OULmgvVxfnnbOWeppg8A3Yk0RaL4epbLWQUbxAiUr/4L2ow+KTIFwml2WkbSrE5yeTZQ=="],
+
+    "@fontsource/cinzel": ["@fontsource/cinzel@6.0.0", "", {}, "sha512-YiiMP0y+paE2QgqhYfGMp9GYe9k1r4tk8IUnrlHURlxZkTNb2p55YbbwgpM2tTqAHMepcXtybSLISQK5MlJy4w=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

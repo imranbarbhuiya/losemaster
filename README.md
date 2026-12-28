@@ -1,6 +1,6 @@
 # Losemaster
 
-[![Losemaster. Get checkmated to win. A winking ghost king flashes a victory sign.](web/public/losemaster.png)](https://losemaster.parbez.me/)
+[![Losemaster. Get checkmated to win. A ghost king levitates a pawn against a red moon. Written in Blood.](web/public/losemaster.png)](https://losemaster.parbez.me/)
 
 **[Play Losemaster](https://losemaster.parbez.me/)** · [Solve 24 puzzles](https://losemaster.parbez.me/#puzzles) · [Analyze a position](https://losemaster.parbez.me/#analysis) · [Replay the win against Fairy-Stockfish](https://losemaster.parbez.me/#about)
 
@@ -51,6 +51,8 @@ The separate [Checks trial](results/deep.md#follow-up-tests-for-checks) won [gam
 In [game 66.1](results/lock-bullet/games.pgn#L1694), Fairy-Stockfish had only one legal move on each of its last 13 turns. Losemaster promoted a pawn, then sacrificed the new queen with **62.Qg6+** to force **62...hxg6#**. Run `python tools/verify.py results/lock-bullet --lines` to replay all five wins from that match.
 
 ## Play in a browser
+
+The game opens in the Night theme with a red and ivory Blood board. Use the sun icon for light mode or open **Board settings** to choose another board color, hide coordinates or turn off legal move markers.
 
 [The website](https://losemaster.parbez.me/) uses the Blood engine compiled to WebAssembly. Choose a side and press Start game, or make the first move as White. Tap a piece and then a destination, or drag between squares. The game and puzzle progress are stored locally in that browser. Download a PGN from the moves list to keep a copy. Its `MisereResult` tag gives the variant winner. The standard `Result` tag records the orthodox score for compatibility.
 
