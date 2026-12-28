@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
@@ -72,6 +73,14 @@ def material_report(values):
     return report
 
 
+@dataclass
+class MatchResult:
+    settings: dict
+    points: list[int]
+    material_move: int | None = None
+    material: list[int] | None = None
+
+
 def audit(path, show_lines=False, material_move=None):
     stats = json.loads((path / "summary.json").read_text())
     args = stats["settings"]
@@ -136,13 +145,13 @@ def audit(path, show_lines=False, material_move=None):
     if material_move is not None:
         print(f"Material after move {material_move} or at an earlier finish")
         print(json.dumps(material_report(material), indent=2))
-    return args, points
+    return MatchResult(args, points, material_move, material if material_move is not None else None)
 
 
 def compare(candidate, baseline):
     """Compare both A engines against the same B, grouping both colors by position."""
-    settings, current = candidate
-    reference, previous = baseline
+    settings, current = candidate.settings, candidate.points
+    reference, previous = baseline.settings, baseline.points
     # Match both the initial board and history. Different move orders can affect draws.
     for key in ("b", "b_option", "nodes", "depth", "movetime", "clock", "timeout"):
         if settings.get(key) != reference.get(key):
@@ -156,13 +165,22 @@ def compare(candidate, baseline):
         raise ValueError("mismatched opening pairs or order")
     delta = [a - b for a, b in zip(current, previous)]
     diff, interval, method = paired_interval(delta, -1, 1)
-    return {
+    report = {
         "better_equal_worse": [sum(d > 0 for d in delta), delta.count(0), sum(d < 0 for d in delta)],
         "score_difference": diff,
         "ci95": interval,
         "interval_method": method,
         "paired_p_two_sided": sign_flip(delta),
     }
+    if candidate.material_move != baseline.material_move:
+        raise ValueError("mismatched material move")
+    if candidate.material_move is not None:
+        a, b = candidate.material, baseline.material
+        if not a or not b or len(a) != len(b) or len(a) != 2 * len(current):
+            raise ValueError("missing material samples")
+        report["material_move"] = candidate.material_move
+        report["material_difference"] = material_report([x - y for x, y in zip(a, b)])
+    return report
 
 
 if __name__ == "__main__":
@@ -176,4 +194,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = audit(args.path, args.lines, args.material_at)
     if args.compare:
-        print(json.dumps(compare(result, audit(args.compare)), indent=2))
+        baseline = audit(args.compare, material_move=args.material_at)
+        print(json.dumps(compare(result, baseline), indent=2))

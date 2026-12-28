@@ -103,8 +103,8 @@ class Scoring(unittest.TestCase):
 
     def test_compare_the_same_opponent(self):
         settings = dict(b="opponent", nodes=50000, pairs=6, seed=1, endgames=True)
-        a = (settings, [3, 3, 3, 4, 4, 4])
-        b = (settings, [2, 2, 2, 2, 2, 2])
+        a = verify.MatchResult(settings, [3, 3, 3, 4, 4, 4])
+        b = verify.MatchResult(settings, [2, 2, 2, 2, 2, 2])
         comparison = verify.compare(a, b)
         self.assertEqual(comparison["better_equal_worse"], [6, 0, 0])
         self.assertEqual(comparison["score_difference"], 0.375)
@@ -113,9 +113,25 @@ class Scoring(unittest.TestCase):
         self.assertEqual(verify.compare(b, b)["paired_p_two_sided"], 1)
         for change in (dict(nodes=5000), dict(b="other"), dict(skip=1), dict(seed=2)):
             with self.assertRaisesRegex(ValueError, "mismatched"):
-                verify.compare(a, (settings | change, b[1]))
+                verify.compare(a, verify.MatchResult(settings | change, b.points))
         with self.assertRaisesRegex(ValueError, "missing pairs"):
-            verify.compare(a, (settings, b[1][1:]))
+            verify.compare(a, verify.MatchResult(settings, b.points[1:]))
+
+    def test_matched_material(self):
+        settings = dict(b="opponent", pairs=6, seed=1)
+        a = verify.MatchResult(settings, [2] * 6, 30, [0, -2] * 6)
+        b = verify.MatchResult(settings, [2] * 6, 30, [-1, -5] * 6)
+        report = verify.compare(a, b)
+        self.assertEqual(report["score_difference"], 0)
+        self.assertEqual(report["material_difference"]["mean_pawns_a"], 2)
+        self.assertEqual(report["material_difference"]["paired_p_two_sided"], 2 / 64)
+        b.material_move = 31
+        with self.assertRaisesRegex(ValueError, "mismatched material move"):
+            verify.compare(a, b)
+        b.material_move = 30
+        b.material.pop()
+        with self.assertRaisesRegex(ValueError, "missing material samples"):
+            verify.compare(a, b)
 
     def test_middlegame_material(self):
         b = position("e4 d5 exd5 Qxd5 Nc3 Qxg2")
