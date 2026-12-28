@@ -27,3 +27,33 @@ Space runs in Blood. With at least 14 pieces on the board, its hand-built evalua
 ## Opening comparison
 
 To isolate the middlegame changes from the earlier endgame search, compare Space to DeepSearch at **5,000 nodes per move** on all 128 hand-written opening pairs, seed 31415. Both engines use the same built-in evaluator apart from Space’s additional terms. The primary result is the completed game score with the exact two-sided paired test at 5%. Keep the default unchanged without evidence of an improvement. The secondary diagnostic is Space’s average material difference after move 30, with pawns worth one, minor pieces three, rooks five and queens nine. Use the final position if a game ends earlier. This measures one aspect of middlegame play. More material alone does not win a game of misère chess.
+
+## Cross-check against Fairy-Stockfish
+
+At 50,000 nodes, repeat the [12 earlier hand-written opening pairs](net-lines/) with Space using the same Mac opponent, network, seed 181 and skip 8. Compare finished games and, separately, the change in material after move 30 for each opening pair. These openings have been used before. This is an exploratory cross-check at the target budget.
+
+## Reproduction
+
+Build [the integrated engine](https://github.com/imranbarbhuiya/losemaster/commit/f02ae69) with Blood 0.0.25. We used one compiler worker, Apple Clang 21.0.0, Python 3.12.14 and chess 1.11.2 on an Apple M3. For the Windows run we used the [Windows x64 build procedure](losemaster.md#conditions-and-reproduction) and the BMI2 opponent. The adapter selects misère and starts Fairy-Stockfish in the folder containing the [verified executable and network](README.md#external-opponents). Each engine has its own definition of a node.
+
+Run these commands from the project root in the Python environment described in the [build instructions](../README.md#search-and-testing). Use new output directories for each run.
+
+```sh
+make
+python tools/match.py --a build/losemaster --a-option Space=true \
+  --b "python tools/fairy.py /path/to/fairy-stockfish_apple-silicon" \
+  --b-option EvalFile=misere-c488fb592f7b.nnue --b-option 'Use NNUE=true' \
+  --b-option 'Move Overhead=0' --b-option Threads=1 --b-option Hash=16 \
+  --nodes 50000 --startpos --seed 1 --pairs 1 --out build/start
+python tools/verify.py build/start --lines
+
+python tools/replay.py results/space-trial/games.pgn 1.1 --engine build/losemaster --option Space=true --nodes 50000
+python tools/replay.py results/space-trial/games.pgn 1.2 --engine build/losemaster --option Space=true --nodes 50000
+
+python tools/match.py --a build/losemaster --a-option Space=true \
+  --b build/losemaster --b-option DeepSearch=true \
+  --nodes 5000 --pairs 128 --seed 31415 --out build/comparison
+python tools/verify.py build/comparison --material-at 30
+```
+
+For the 12-pair Fairy-Stockfish cross-check, replace `--startpos --seed 1 --pairs 1 --out build/start` with `--seed 181 --skip 8 --pairs 12 --out build/lines` in the first match command.
