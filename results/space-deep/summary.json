@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "a": "build/losemaster",
+    "a_option": [
+      "Space=true"
+    ],
+    "b": "build/losemaster",
+    "b_option": [
+      "DeepSearch=true"
+    ],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": false,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 128,
+    "skip": 0,
+    "seed": 31415,
+    "out": ".local/mid/space-deep"
+  },
+  "wdl_a": [
+    10,
+    237,
+    9
+  ],
+  "reasons": {
+    "repetition": 80,
+    "fifty_moves": 115,
+    "insufficient": 36,
+    "checkmate": 19,
+    "stalemate": 6
+  },
+  "repetition_rate": 0.3125,
+  "score_a": 0.501953125,
+  "ci95": [
+    0.484435528482528,
+    0.519470721517472
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    9,
+    109,
+    10,
+    0
+  ]
+}

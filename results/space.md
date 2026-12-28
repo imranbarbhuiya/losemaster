@@ -30,7 +30,7 @@ To isolate the middlegame changes from the earlier endgame search, compare Space
 
 ## Cross-check against Fairy-Stockfish
 
-At 50,000 nodes, repeat the [12 earlier hand-written opening pairs](net-lines/) with Space using the same Mac opponent, network, seed 181 and skip 8. Compare finished games and, separately, the change in material after move 30 for each opening pair. These openings have been used before. This is an exploratory cross-check at the target budget.
+At 50,000 nodes, repeat the [12 earlier hand-written opening pairs](net-lines/) with Space using the same Mac opponent, network, seed 181 and skip 8. On Windows also repeat the [16 generated opening pairs](net-open/) with the original seed 1906 and no skip. Compare finished games and, separately, the change in material after move 30 for each opening pair. These openings have been used before. This is an exploratory cross-check at the target budget.
 
 ## Reproduction
 
@@ -56,4 +56,4 @@ python tools/match.py --a build/losemaster --a-option Space=true \
 python tools/verify.py build/comparison --material-at 30
 ```
 
-For the 12-pair Fairy-Stockfish cross-check, replace `--startpos --seed 1 --pairs 1 --out build/start` with `--seed 181 --skip 8 --pairs 12 --out build/lines` in the first match command.
+For the 12-pair Fairy-Stockfish cross-check, replace `--startpos --seed 1 --pairs 1 --out build/start` with `--seed 181 --skip 8 --pairs 12 --out build/lines` in the first match command. For the Windows match, use `--fresh --seed 1906 --pairs 16 --out build/open` with the Windows executable names.
