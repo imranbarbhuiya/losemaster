@@ -4,6 +4,8 @@ The [original matches](README.md) used the same game rules and the earlier name 
 
 ## Fairy-Stockfish
 
+The [50,000-node report](deep.md) covers opening matches, blocked-pawn endgames and the experimental DeepSearch setting.
+
 **Lock** (`dd1e3a4`) won the [independent test](#independent-opening-test) at 1,000 nodes per move. On the original 128 openings at [5,000 nodes per move](lock-fairy/), Lock won two games, drew 254 and lost none (50.39%, approximate 95% interval 49.83–50.95%, paired p = 0.5). It is still unclear which engine is stronger with a larger search budget. Use `--a ./lock.exe --pairs 128 --seed 181 --nodes 5000` with the Fairy-Stockfish options below. The earlier versions and controls follow.
 
 ### Scout

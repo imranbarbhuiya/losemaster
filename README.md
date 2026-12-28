@@ -14,9 +14,24 @@ Losemaster beat Fairy-Stockfish in a [512-game misère match](results/lock-fresh
 
 The result depends on the budget and openings. At [5,000 nodes per move](results/lock-fairy/) on the original 128 openings, Losemaster won 2, drew 254 and lost 0. At [five milliseconds per move](results/lock-time/) it won 1, drew 127 and lost 0. Neither result establishes a lead. In the [starting-position games](results/losemaster.md#starting-position), Fairy-Stockfish beat Losemaster as White at 50,000 nodes per move. The [match report](results/losemaster.md) includes the hardware, replay commands, tactical games, statistical methods and unsuccessful experiments.
 
-At **50,000 nodes per move**, the experimental `DeepSearch` option beat Fairy-Stockfish in a [64-game blocked-pawn endgame match](results/deep.md#endgames-at-50000-nodes). It won 15, drew 49 and lost none. A [separate confirmation match](results/deep.md#confirmation-match) on 24 reserved positions produced 10 wins, 37 draws and one loss (exact paired p = 0.00391). From [ordinary openings](results/deep.md#starting-position-and-ordinary-openings-at-50000-nodes) it drew 53 and lost three in two samples. It drew both games from the initial board. The endgame result does not establish an overall advantage.
+### Fairy-Stockfish at 50,000 nodes per move
 
-The separate [Checks trial](results/deep.md#follow-up-tests-for-checks) won a [game from an eight-ply opening](results/checks-open/games.pgn#L186) at 50,000 nodes. Both engines had the same chance to win a queen on move five. Checks converted with White and drew with Black. The 32-game match ended level. Run `make checks` in a full clone and [replay the win](results/deep.md#replaying-engine-decisions) with the experimental executable.
+Losemaster won both blocked-pawn endgame matches with the experimental `DeepSearch` option. The [confirmation match](results/deep.md#confirmation-match) used 24 reserved positions (exact paired p = 0.00391). The [opening matches](results/deep.md) give no evidence of an overall lead at this budget. Each row counts games from Losemaster’s perspective.
+
+| Build | Starting positions | Wins | Draws | Losses |
+| --- | --- | ---: | ---: | ---: |
+| DeepSearch | [Initial board](results/net-start/) | 0 | 2 | 0 |
+| DeepSearch | [Hand-written openings](results/net-lines/) | 0 | 23 | 1 |
+| DeepSearch | [Generated openings](results/net-open/) | 0 | 30 | 2 |
+| Checks | [Hand-written openings](results/checks-lines/) | 0 | 31 | 1 |
+| Checks | [Generated openings](results/checks-open/) | 1 | 30 | 1 |
+| Default | [Blocked pawns, Windows](results/lock-end/) | 10 | 54 | 0 |
+| DeepSearch | [Same blocked pawns, Windows](results/net-end/) | 15 | 49 | 0 |
+| DeepSearch | [Reserved endgames, Mac](results/deep-confirm/) | 10 | 37 | 1 |
+
+The separate [Checks trial](results/deep.md#follow-up-tests-for-checks) won [game 8.1](results/checks-open/games.pgn#L186) from an eight-ply opening. Both engines had the same chance to win a queen on move five. Checks converted with White and drew with Black. Run `make checks` in a full clone and [replay the win](results/deep.md#replaying-engine-decisions) with the experimental executable.
+
+### A forced finish at 1,000 nodes
 
 In [game 66.1](results/lock-bullet/games.pgn#L1694), Fairy-Stockfish had only one legal move on each of its last 13 turns. Losemaster promoted a pawn, then sacrificed the new queen with **62.Qg6+** to force **62...hxg6#**. Run `python tools/verify.py results/lock-bullet --lines` to replay all five wins from that match.
 

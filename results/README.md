@@ -2,7 +2,9 @@
 
 A win means Rookweft got checkmated. A game won by either engine ends at checkmate, even if the loser had no legal alternative. Each pair starts from the same position with colors reversed.
 
-## Current playing strength
+For the later builds, see the [Losemaster results](losemaster.md) and [50,000-node matches against Fairy-Stockfish](deep.md).
+
+## Original playing strength
 
 At 5,000 requested nodes per move, Rookweft finished **14 wins, 178 draws and no losses** in 192 games against three adversarial engines. Each opponent played the same 32 openings in both colors. The referee verified that every legal final reply gave mate in all 14 wins. The games and choices of opponent overlap, so the aggregate is descriptive.
 
