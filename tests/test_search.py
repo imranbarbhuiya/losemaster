@@ -204,6 +204,17 @@ class Search(unittest.IsolatedAsyncioTestCase):
         self.send("setoption name Space value false")
         self.assertEqual(await evaluation(opening), normal)
 
+    async def test_space_pawn_break(self):
+        # After 15...Be7 in the starting-position win, with an empty hash.
+        # These are regression checks, not a claim that only f5 wins.
+        board = chess.Board("r1bq3r/1p2bpk1/1np3pp/p2pN3/P2P1P2/1QNBP3/1P4PP/2R2RK1 w - - 1 16")
+        self.send("setoption name DeepSearch value true")
+        old, _ = await self.go(board, "nodes 50000")
+        self.assertEqual(board.parse_uci(old), board.parse_san("Rf3"))
+        self.send("setoption name Space value true")
+        new, _ = await self.go(board, "nodes 50000")
+        self.assertEqual(board.parse_uci(new), board.parse_san("f5"))
+
     async def test_space_start_and_finish(self):
         self.send("setoption name Space value true\nucinewgame")
         first, info = await self.go(chess.Board(), "nodes 50000")
