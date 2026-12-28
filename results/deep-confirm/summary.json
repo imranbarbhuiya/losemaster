@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "a": "build/losemaster",
+    "a_option": [
+      "DeepSearch=true"
+    ],
+    "b": ".venv/bin/python tools/fairy.py .local/deep/fairy-stockfish_apple-silicon",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 50000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": true,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 24,
+    "skip": 96,
+    "seed": 347,
+    "out": ".local/deep/deep-confirm"
+  },
+  "wdl_a": [
+    10,
+    37,
+    1
+  ],
+  "reasons": {
+    "repetition": 3,
+    "stalemate": 22,
+    "checkmate": 11,
+    "fifty_moves": 11,
+    "insufficient": 1
+  },
+  "repetition_rate": 0.0625,
+  "score_a": 0.59375,
+  "ci95": [
+    0.31652868896125547,
+    0.8709713110387445
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 0.00390625,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    15,
+    9,
+    0
+  ]
+}

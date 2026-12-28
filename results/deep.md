@@ -54,7 +54,7 @@ On Windows, [Net](net-open/) drew 30 and lost two from the first 16 generated op
 
 ## Endgames at 50,000 nodes
 
-In the [Windows match](net-end/) against Fairy-Stockfish, Net scored **15 wins, 49 draws and no losses**. It won 15 position pairs and tied 17. The score was 61.72% (approximate paired 95% interval 57.13–66.31%, exact two-sided paired p = 0.000061). This is a result for blocked-pawn endgames. The large advantage in material belongs to a different engine in each game of a pair.
+In the [Windows match](net-end/) against Fairy-Stockfish, Net scored **15 wins, 49 draws and no losses**. It won 15 position pairs and tied 17. The score was 61.72% (approximate paired 95% interval 57.13–66.31%, exact two-sided paired p = 0.000061). This is a result for blocked-pawn endgames. Losemaster converted 15 of its 32 games with the queen and drew all 32 with the weaker material.
 
 In [game 27.2](net-end/games.pgn#L799), Fairy-Stockfish had just one legal move on each of its final 41 turns. Losemaster promoted a pawn, brought a second queen into play and finished with **109...Qa7+ 110.Kc6 Bb5+ 111.axb5#**. Replay confirms the forced replies without assuming that the engine predicted all 41 in advance. In all 15 wins, every legal final reply gave mate.
 
@@ -66,9 +66,23 @@ In the earlier [starting-board loss](lock-start-50000/games.pgn), Black had to p
 
 We compared the integrated engine to each original build at 50,000 nodes in 25 positions per setting. The best move, reported score, depth and node count matched in all 50 comparisons. These checks covered the initial position, ten ordinary openings, nine endgames and five defensive positions from losses. The integrated version also checks the clock during proof search and preserves an unrefuted fallback if a timed search ends before the first completed iteration.
 
-### Confirmation plan
+### Confirmation match
 
-Before starting the confirmation, we reserved the last 24 positions in the shuffled set for a single color-reversed match between the integrated Net option and the pinned Apple Silicon Fairy-Stockfish. Use `--a build/losemaster --a-option DeepSearch=true --nodes 50000 --endgames --seed 347 --skip 96 --pairs 24` and the same opponent options as above. All 48 games count. The test requires a positive score difference and a two-sided paired p-value below 0.05. The holdout consists of different positions from the same sampling procedure. It can confirm performance on that type of endgame only.
+The [plan published before play](https://github.com/imranbarbhuiya/losemaster/commit/592c90a) reserved the last 24 positions in the shuffled set for a single color-reversed match between the integrated Net option and the pinned Apple Silicon Fairy-Stockfish. Use `--a build/losemaster --a-option DeepSearch=true --nodes 50000 --endgames --seed 347 --skip 96 --pairs 24` and the same opponent options as above. All 48 games count. The test requires a positive score difference and a two-sided paired p-value below 0.05. The holdout consists of different positions from the same sampling procedure. It can confirm performance on that type of endgame only.
+
+The [integrated engine](https://github.com/imranbarbhuiya/losemaster/commit/363d147) passed this test with **10 wins, 37 draws and one loss** in [48 games](deep-confirm/). It won nine position pairs, tied 15 and lost none (59.38%, two-sided exact paired p = 0.00391). Both players converted the same position in pair 2. Losemaster won from the queen side in ten positions, Fairy-Stockfish in one. The conservative 95% Hoeffding interval for the score is 31.65–87.10%. With only 24 pairs it gives a much looser bound than the sign-flip test, which uses the sizes of the nine nonzero differences.
+
+In [game 17.1](deep-confirm/games.pgn#L484), Fairy-Stockfish had a single legal reply on each of its last 44 turns. Losemaster finished with **126.Qa2+ Kd4 127.Qd1+ Kc3 128.Rb4 axb4#**. Verify the moves with `python tools/verify.py results/deep-confirm --lines`. Reproduce the match on Apple M3 with Blood 0.0.25 and the pinned Apple Silicon opponent.
+
+```sh
+make
+python tools/match.py --a build/losemaster --a-option DeepSearch=true \
+  --b "python tools/fairy.py /path/to/fairy-stockfish_apple-silicon" \
+  --b-option EvalFile=misere-c488fb592f7b.nnue --b-option 'Use NNUE=true' \
+  --b-option 'Move Overhead=0' --b-option Threads=1 --b-option Hash=16 \
+  --nodes 50000 --endgames --seed 347 --skip 96 --pairs 24 --out build/confirm
+python tools/verify.py build/confirm --lines
+```
 
 ## Piece placement learned from self-play
 
