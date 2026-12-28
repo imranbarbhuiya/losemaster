@@ -88,9 +88,15 @@ def fresh_openings():
 
 def starting_positions(settings):
     """Choose a shuffled slice, or one color-reversed pair without a book."""
-    if sum(bool(settings.get(k)) for k in ("startpos", "tactics", "fresh")) > 1:
+    if sum(bool(settings.get(k)) for k in ("startpos", "tactics", "fresh", "endgames")) > 1:
         raise ValueError("choose a single starting suite")
-    if settings.get("fresh"):
+    if settings.get("endgames"):
+        if __package__:
+            from .endgames import positions
+        else:
+            from endgames import positions
+        suite = positions()
+    elif settings.get("fresh"):
         suite = fresh_openings()
     elif settings.get("startpos"):
         suite = [chess.Board()]
@@ -278,6 +284,7 @@ def main():
     parser.add_argument("--timeout", type=positive, default=30, help="watchdog seconds outside clock mode")
     starting = parser.add_mutually_exclusive_group()
     starting.add_argument("--tactics", action="store_true", help="start from the composed selfmate positions")
+    starting.add_argument("--endgames", action="store_true", help="blocked-pawn positions from self-play")
     starting.add_argument("--fresh", action="store_true", help="independently generated eight-ply openings")
     starting.add_argument("--startpos", action="store_true", help="one pair from the initial board, no opening moves")
     parser.add_argument("--pairs", type=positive, help="default 64 for openings, 24 for tactics, 1 for startpos")

@@ -56,6 +56,18 @@ class Scoring(unittest.TestCase):
         with self.assertRaises(ValueError):
             match.starting_positions(dict(fresh=True, tactics=True, seed=1, pairs=1))
 
+    def test_endgames(self):
+        args = dict(endgames=True, pairs=120, seed=347)
+        suite = match.starting_positions(args)
+        self.assertEqual(len({b.epd() for b in suite}), 120)
+        for board in suite:
+            self.assertEqual(board.halfmove_clock, 0)
+            self.assertIsNone(match.outcome(board))
+            self.assertGreaterEqual(board.legal_moves.count(), 2)
+        self.assertEqual(match.starting_positions(args | dict(skip=60, pairs=60)), suite[60:])
+        with self.assertRaises(ValueError):
+            match.starting_positions(args | dict(fresh=True))
+
     def test_mate_and_draws(self):
         mate = position("f3 e5 g4 Qh4#")
         mate.halfmove_clock = 100
