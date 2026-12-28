@@ -8,6 +8,7 @@
         "@fontsource-variable/plus-jakarta-sans": "6.0.1",
         "@fontsource/bodoni-moda": "6.0.0",
         "@fontsource/cinzel": "6.0.0",
+        "@primer/octicons-react": "19.44.0",
         "chess.js": "1.4.0",
         "lucide-react": "1.96.0",
         "react": "19.3.1",
@@ -170,6 +171,8 @@
     "@poppinss/dumper": ["@poppinss/dumper@0.6.5", "", { "dependencies": { "@poppinss/colors": "^4.1.5", "@sindresorhus/is": "^7.0.2", "supports-color": "^10.0.0" } }, "sha512-NBdYIb90J7LfOI32dOewKI1r7wnkiH6m920puQ3qHUeZkxNkQiFnXVWoE6YtFSv6QOiPPf7ys6i+HWWecDz7sw=="],
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
+
+    "@primer/octicons-react": ["@primer/octicons-react@19.44.0", "", { "peerDependencies": { "react": ">=16.3" } }, "sha512-f0GtRkNOD7y1ZG0jpcQvIIAMkhcIMzyKsgy88pPYTq3TBP6R0tdzURYUyzX0WO5XMPjU5Tvbwpinoji4IVcJng=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.6.0", "", { "os": "android", "cpu": "arm" }, "sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w=="],
 

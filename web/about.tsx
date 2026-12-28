@@ -2,13 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { ChartNoAxesCombined, ChevronLeft, ChevronRight, CodeXml, Pause, Play, RotateCcw } from 'lucide-react'
 import { Chessboard } from './board'
-import { IconButton } from './shared'
+import { IconButton, repo } from './shared'
 import { benchmarks, openingWin } from './replay'
 import type { Line } from './search'
 import games from '../results/space-start/games.pgn?raw'
 import './about.css'
 
-const repo = 'https://github.com/imranbarbhuiya/losemaster'
 const reports = repo + '/blob/main/results/'
 
 export function About({ analyze }: { analyze: (line: Line) => void }) {

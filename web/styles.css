@@ -214,8 +214,28 @@ nav a[aria-current] svg {
   stroke-width: 2.25;
 }
 .header-tools {
-  gap: 15px;
+  gap: 12px;
   justify-self: end;
+  white-space: nowrap;
+}
+.github-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 38px;
+  color: var(--gold);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--card));
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 0.14s, background 0.14s;
+}
+.github-star:hover {
+  border-color: var(--gold);
+  background: var(--hover);
 }
 .help,
 .plain,
@@ -1075,18 +1095,44 @@ textarea {
     padding: 12px;
   }
 }
-@media (max-width: 1040px) {
+@media (max-width: 1240px) {
   .top {
     padding: 0 25px;
-  }
-  .stage {
-    gap: 30px;
   }
   .header-tools {
     gap: 8px;
   }
   nav a {
     padding: 10px 13px;
+  }
+}
+@media (max-width: 1040px) {
+  .stage {
+    gap: 30px;
+  }
+}
+@media (min-width: 723px) and (max-width: 1080px), (max-width: 540px) {
+  .github-star span span {
+    display: none;
+  }
+  .github-star {
+    padding: 0 9px;
+    gap: 6px;
+  }
+}
+@media (min-width: 723px) and (max-width: 810px), (max-width: 365px) {
+  .github-star span {
+    display: none;
+  }
+  .github-star {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+}
+@media (min-width: 723px) and (max-width: 810px) {
+  .top {
+    padding: 0 12px;
   }
 }
 @media (max-width: 900px) {

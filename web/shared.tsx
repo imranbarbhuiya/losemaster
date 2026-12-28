@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { ChevronDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Move } from 'chess.js'
 
+export const repo = 'https://github.com/imranbarbhuiya/losemaster'
+
 export function read<T>(key: string, fallback: T) {
   try {
     return JSON.parse(localStorage.getItem('lm.' + key) ?? 'null') ?? fallback

@@ -1,12 +1,13 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
 import { DEFAULT_POSITION } from 'chess.js'
+import { MarkGithubIcon } from '@primer/octicons-react/MarkGithubIcon'
 import { BookOpen, ChartNoAxesCombined, CodeXml, Info, Moon, Puzzle, Sun, Swords } from 'lucide-react'
 import { About } from './about'
 import { PlayGame, type Match } from './play'
 import { Analysis, Puzzles } from './study'
 import { fromMoves } from './rules'
-import { IconButton, Modal, levels, read, useSaved } from './shared'
+import { IconButton, Modal, levels, read, repo, useSaved } from './shared'
 import type { Line } from './search'
 import './styles.css'
 
@@ -93,6 +94,17 @@ function Site() {
               <BookOpen />
               <span>How to play</span>
             </button>
+            <a
+              className="github-star"
+              href={repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Star us on GitHub"
+              title="Star us on GitHub"
+            >
+              <MarkGithubIcon size={19} aria-hidden="true" />
+              <span>Star<span> us on GitHub</span></span>
+            </a>
             <div className="divider" />
             <IconButton
               label={'Switch to ' + (dark ? 'light' : 'dark') + ' mode'}
@@ -141,7 +153,7 @@ function Site() {
           </div>
           <a
             className="source"
-            href="https://github.com/imranbarbhuiya/losemaster"
+            href={repo}
             rel="noopener noreferrer"
             target="_blank"
           >
