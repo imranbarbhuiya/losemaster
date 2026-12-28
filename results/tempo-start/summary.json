@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "a": ".local/deep/tempo",
+    "a_option": [],
+    "b": ".venv/bin/python tools/fairy.py .local/deep/fairy-stockfish_apple-silicon",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 50000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "fresh": false,
+    "startpos": true,
+    "pairs": 1,
+    "skip": 0,
+    "seed": 1,
+    "out": ".local/deep/tempo-start"
+  },
+  "wdl_a": [
+    0,
+    2,
+    0
+  ],
+  "reasons": {
+    "repetition": 1,
+    "stalemate": 1
+  },
+  "repetition_rate": 0.5,
+  "score_a": 0.5,
+  "ci95": [
+    0,
+    1
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    0,
+    1,
+    0,
+    0
+  ]
+}

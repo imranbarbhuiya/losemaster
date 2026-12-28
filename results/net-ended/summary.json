@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "a": ".local/deep/net",
+    "a_option": [],
+    "b": ".local/deep/lock",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": true,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 32,
+    "skip": 0,
+    "seed": 347,
+    "out": ".local/deep/net-ended"
+  },
+  "wdl_a": [
+    9,
+    44,
+    11
+  ],
+  "reasons": {
+    "fifty_moves": 35,
+    "insufficient": 1,
+    "checkmate": 20,
+    "repetition": 6,
+    "stalemate": 2
+  },
+  "repetition_rate": 0.09375,
+  "score_a": 0.484375,
+  "ci95": [
+    0.44493454021957235,
+    0.5238154597804277
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.6875,
+  "pair_counts_0_to_4": [
+    0,
+    4,
+    26,
+    2,
+    0
+  ]
+}

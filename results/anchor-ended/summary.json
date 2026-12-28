@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "a": ".local/deep/anchor",
+    "a_option": [],
+    "b": ".local/deep/lock",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": true,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 32,
+    "skip": 0,
+    "seed": 347,
+    "out": ".local/deep/anchor-ended"
+  },
+  "wdl_a": [
+    7,
+    46,
+    11
+  ],
+  "reasons": {
+    "stalemate": 5,
+    "fifty_moves": 26,
+    "repetition": 13,
+    "checkmate": 18,
+    "insufficient": 2
+  },
+  "repetition_rate": 0.203125,
+  "score_a": 0.46875,
+  "ci95": [
+    0.4305890323680749,
+    0.5069109676319251
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 0.21875,
+  "pair_counts_0_to_4": [
+    0,
+    5,
+    26,
+    1,
+    0
+  ]
+}

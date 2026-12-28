@@ -1,0 +1,53 @@
+{
+  "settings": {
+    "a": ".local/deep/net",
+    "a_option": [],
+    "b": ".venv/bin/python tools/fairy.py .local/deep/fairy-stockfish_apple-silicon",
+    "b_option": [
+      "EvalFile=misere-c488fb592f7b.nnue",
+      "Use NNUE=true",
+      "Move Overhead=0",
+      "Threads=1",
+      "Hash=16"
+    ],
+    "nodes": 50000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "endgames": false,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 12,
+    "skip": 8,
+    "seed": 181,
+    "out": ".local/deep/net-lines"
+  },
+  "wdl_a": [
+    0,
+    23,
+    1
+  ],
+  "reasons": {
+    "stalemate": 15,
+    "fifty_moves": 4,
+    "repetition": 4,
+    "checkmate": 1
+  },
+  "repetition_rate": 0.16666666666666666,
+  "score_a": 0.4791666666666667,
+  "ci95": [
+    0.08711652881682397,
+    0.8712168045165094
+  ],
+  "interval_method": "Hoeffding",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    1,
+    11,
+    0,
+    0
+  ]
+}

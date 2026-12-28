@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "a": ".local/deep/fort",
+    "a_option": [],
+    "b": ".local/deep/lock",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 1248,
+    "out": ".local/deep/fort-lock"
+  },
+  "wdl_a": [
+    4,
+    121,
+    3
+  ],
+  "reasons": {
+    "repetition": 42,
+    "insufficient": 27,
+    "fifty_moves": 50,
+    "checkmate": 7,
+    "stalemate": 2
+  },
+  "repetition_rate": 0.328125,
+  "score_a": 0.50390625,
+  "ci95": [
+    0.48257592942303473,
+    0.5252365705769653
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    3,
+    57,
+    4,
+    0
+  ]
+}

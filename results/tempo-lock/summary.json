@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "a": ".local/deep/tempo",
+    "a_option": [],
+    "b": ".local/deep/lock",
+    "b_option": [],
+    "nodes": 5000,
+    "depth": null,
+    "movetime": null,
+    "clock": null,
+    "timeout": 30,
+    "tactics": false,
+    "fresh": false,
+    "startpos": false,
+    "pairs": 64,
+    "skip": 0,
+    "seed": 1248,
+    "out": ".local/deep/tempo-lock"
+  },
+  "wdl_a": [
+    2,
+    124,
+    2
+  ],
+  "reasons": {
+    "repetition": 47,
+    "fifty_moves": 62,
+    "checkmate": 4,
+    "insufficient": 14,
+    "stalemate": 1
+  },
+  "repetition_rate": 0.3671875,
+  "score_a": 0.5,
+  "ci95": [
+    0.4838577672985643,
+    0.5161422327014358
+  ],
+  "interval_method": "approximate paired t",
+  "paired_p_two_sided": 1.0,
+  "pair_counts_0_to_4": [
+    0,
+    2,
+    60,
+    2,
+    0
+  ]
+}
