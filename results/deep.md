@@ -66,6 +66,8 @@ In the earlier [starting-board loss](lock-start-50000/games.pgn), Black had to p
 
 We compared the integrated engine to each original build at 50,000 nodes in 25 positions per setting. The best move, reported score, depth and node count matched in all 50 comparisons. These checks covered the initial position, ten ordinary openings, nine endgames and five defensive positions from losses. The integrated version also checks the clock during proof search and preserves an unrefuted fallback if a timed search ends before the first completed iteration.
 
+A second check on Apple M3 timed 24 positions in three passes per executable at 50,000 nodes. Each pass used the initial position, eight hand-written lines with seed 245, six generated lines with seed 821 and nine endgames with seed 338. Wall time included the UCI round trip and a fresh game reset for each position. Median times were 23.93 ms for the original Lock build and 23.80 ms for the integrated default, 24.55 ms for the original Net build and 24.08 ms with DeepSearch. All decisions, depths, scores and reported node counts matched within each comparison. These short runs on a shared host check for a large slowdown and do not establish a speed advantage.
+
 ### Confirmation match
 
 The [plan published before play](https://github.com/imranbarbhuiya/losemaster/commit/592c90a) reserved the last 24 positions in the shuffled set for a single color-reversed match between the integrated Net option and the pinned Apple Silicon Fairy-Stockfish. Use `--a build/losemaster --a-option DeepSearch=true --nodes 50000 --endgames --seed 347 --skip 96 --pairs 24` and the same opponent options as above. All 48 games count. The test requires a positive score difference and a two-sided paired p-value below 0.05. The holdout consists of different positions from the same sampling procedure. It can confirm performance on that type of endgame only.
@@ -99,6 +101,8 @@ On Apple M3, [Map vs Lock](map-confirm/) at 5,000 nodes (`--fresh --seed 6120 --
 [Relay](relay-start/experiment.patch) adds a deeper search for chains of checks with compulsory replies. It also searches more check evasions at the horizon. On Apple M3 it [drew both games from the initial board](relay-start/) and [drew 30 and lost two](relay-open/) from 16 generated openings (`--fresh --seed 1906 --skip 32 --pairs 16`). Its opening score was 46.88% (conservative 95% interval 12.92–80.83%, paired p = 0.5).
 
 One example explains the limits of emergency defense. In [game 7.1 of Net’s Windows opening match](net-open/games.pgn#L160), White could choose Kf8 or Ke8 on move 159. From either square, Black had **159...Qh8+ 160.Ke7 Qd6+ 161.Qxd6#**. The decisive mistake came earlier.
+
+[Window](window-lock/experiment.patch) starts from Checks and uses aspiration windows, countermove ordering and history-dependent reductions for late quiet moves. On Apple M3 it [scored 9 wins, 115 draws and 4 losses against Lock](window-lock/) at 5,000 nodes with seed 1248 (51.95%, approximate 95% interval 49.09–54.82%, paired p = 0.2734). At 50,000 nodes against Fairy-Stockfish, it [drew both games from the initial board](window-start/) and [drew 22 and lost two](window-open/) on the same 12 openings as Net (`--seed 181 --skip 8 --pairs 12`). The score was 45.83% (conservative 95% interval 6.63–85.04%, paired p = 0.5). Compared directly on the same opening pairs, Window did worse on one and tied the rest. It remains an experiment.
 
 ### Follow-up plan for Checks
 
