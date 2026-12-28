@@ -483,7 +483,20 @@ dialog {
   display: block;
   width: 100%;
   aspect-ratio: 400/180;
-  object-fit: cover;
+  background: #dfd7ff url('/duel.svg') center / contain no-repeat;
+  position: relative;
+}
+.duel img {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  height: 86%;
+  transform: translateX(-50%);
+}
+.bot-face {
+  background: #ded6ff;
+  padding: 2px;
+  border-radius: 12px;
 }
 .setup {
   min-height: var(--size);
@@ -1050,8 +1063,6 @@ textarea {
   }
   .setup .duel {
     height: 164px;
-    object-fit: contain;
-    background: #e2dbff;
   }
   .move-list,
   .analysis .move-list {
@@ -1252,5 +1263,29 @@ textarea {
   *:after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@media (min-width: 723px) and (max-width: 960px) {
+  .help span,
+  .divider {
+    display: none;
+  }
+  nav a {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+}
+@media (max-width: 440px) {
+  nav a {
+    padding-inline: 3px;
+    font-size: 13px;
+    gap: 4px;
+    flex: 1 0 auto;
+  }
+}
+@media (max-width: 365px) {
+  nav svg.lucide {
+    display: none;
   }
 }

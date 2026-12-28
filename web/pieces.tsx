@@ -98,6 +98,7 @@ export function Piece({ type, color, className }: { type: PieceSymbol; color: Co
 }
 
 export function Avatar({ bot }: { bot: boolean }) {
+  if (bot) return <img className="avatar bot-face" src="/mascot.svg" alt="" />
   return (
     <svg
       viewBox="0 0 48 48"
@@ -109,24 +110,11 @@ export function Avatar({ bot }: { bot: boolean }) {
       strokeLinecap="round"
       strokeWidth="2.3"
     >
-      <rect width="48" height="48" rx="14" stroke="none" fill={bot ? '#dcd3ff' : '#ffdea5'} />
-      {bot ? (
-        <>
-          <path d="M24 14V9" />
-          <circle cx="24" cy="8" r="2.6" fill="#faca58" />
-          <rect x="5.5" y="22" rx="3" width="37" height="9" fill="#8971e0" />
-          <rect x="9.5" y="14" rx="9" width="29" height="24" fill="#fff" />
-          <rect x="13" y="19" rx="6" width="22" height="13" fill="#29243e" />
-          <path d="M19 24v3M29 24v3" stroke="#cfbdff" strokeWidth="3" />
-        </>
-      ) : (
-        <>
-          <path d="M11 46q2-12 13-12t13 12" fill="#9976ec" />
-          <path d="M11 20c-6-2-6 9 1 9 3 12 22 11 24 0 7 0 7-11 1-9a13 13 0 0 0-26 0" fill="#ffbf7f" />
-          <path d="M11 23C2 16 9 8 16 10 21 1 30 9 33 8c7-1 9 10 3 14l-4-7q-10 5-16 2Z" fill="#342d47" />
-          <path d="M19 23v2M29 23v2m-8 5q3 3 6 0" />
-        </>
-      )}
+      <rect width="48" height="48" rx="14" stroke="none" fill="#ffdea5" />
+      <path d="M11 46q2-12 13-12t13 12" fill="#9976ec" />
+      <path d="M11 20c-6-2-6 9 1 9 3 12 22 11 24 0 7 0 7-11 1-9a13 13 0 0 0-26 0" fill="#ffbf7f" />
+      <path d="M11 23C2 16 9 8 16 10 21 1 30 9 33 8c7-1 9 10 3 14l-4-7q-10 5-16 2Z" fill="#342d47" />
+      <path d="M19 23v2M29 23v2m-8 5q3 3 6 0" />
     </svg>
   )
 }

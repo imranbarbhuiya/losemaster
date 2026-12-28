@@ -12,7 +12,7 @@ type BoardProps = {
   onMove?: (uci: string) => void
 }
 
-function Chessboard({ game, view, last, hint, onMove }: BoardProps) {
+export function Chessboard({ game, view, last, hint, onMove }: BoardProps) {
   const [source, setSource] = useState<Square>()
   const [promotion, setPromotion] = useState<string>()
   const [drag, setDrag] = useState<{ from: Square; x: number; y: number }>()

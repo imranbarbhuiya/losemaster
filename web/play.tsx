@@ -29,7 +29,9 @@ function Setup({
 }) {
   return (
     <div className="panel setup">
-      <img className="duel" src="/duel.svg" alt="" draggable="false" />
+      <div className="duel">
+        <img src="/mascot.svg" alt="" draggable="false" />
+      </div>
       <div className="options">
         <div className="intro">
           <h1>Misère chess</h1>

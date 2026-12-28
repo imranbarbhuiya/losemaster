@@ -1,0 +1,184 @@
+.about {
+  width: min(944px, 90%);
+  margin: clamp(38px, 5vw, 72px) auto 72px;
+}
+.story {
+  display: grid;
+  grid-template-columns: 1fr minmax(310px, 40%);
+  align-items: center;
+  gap: clamp(40px, 7vw, 88px);
+}
+.about h1 {
+  font-size: clamp(40px, 5.5vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.063em;
+  text-wrap: balance;
+}
+.about p {
+  margin-top: 16px;
+  text-wrap: pretty;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.story-text p:first-of-type {
+  margin-top: 24px;
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.about strong {
+  color: var(--text);
+}
+.about .primary {
+  padding: 0 21px;
+  margin-top: 26px;
+}
+.replay {
+  margin: 0;
+  min-width: 0;
+  background: var(--card);
+  border-radius: 22px;
+  padding: 12px 12px 9px;
+  border: 1px solid var(--line);
+  box-shadow: 0 9px 28px #35295b08;
+}
+.replay figcaption {
+  padding: 14px 7px 0;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.replay strong {
+  font-size: 16px;
+}
+.replay input {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  height: 24px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.replay .utilities {
+  gap: 6px;
+}
+.replay .icon-button {
+  color: var(--text);
+}
+.replay .link {
+  display: inline-flex;
+  gap: 7px;
+}
+.about section + section {
+  margin-top: clamp(36px, 5vw, 60px);
+  padding-top: clamp(32px, 4vw, 48px);
+  border-top: 1px solid var(--line);
+}
+.about h2 {
+  font-size: 30px;
+}
+.about section > p {
+  max-width: 74ch;
+}
+.about p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.about a {
+  color: var(--accent);
+  font-weight: 680;
+}
+.about .source {
+  margin-top: 20px;
+  padding: 0;
+  width: fit-content;
+}
+.record table {
+  font-variant-numeric: tabular-nums;
+  margin: 22px 0;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+.record th {
+  font-size: 15px;
+  font-weight: 700;
+}
+.record th:first-child {
+  text-align: left;
+}
+.record th,
+.record td {
+  padding: 14px 10px;
+}
+.record th:first-child {
+  padding-left: 0;
+}
+.record :is(th, td):last-child {
+  padding-right: 0;
+}
+.record thead th,
+.record small {
+  font-size: 13px;
+  color: var(--sub);
+}
+.record small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+}
+.record td {
+  font-weight: 650;
+  width: 15%;
+  font-size: 19px;
+}
+.record tr {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 722px) {
+  .about {
+    width: min(90%, 480px);
+    margin: 27px auto 44px;
+  }
+  .story {
+    display: block;
+  }
+  .about h1 {
+    font-size: clamp(32px, 8.8vw, 40px);
+  }
+  .about p {
+    font-size: 15px;
+    margin-top: 12px;
+  }
+  .story-text p:first-of-type {
+    font-size: 17px;
+    margin-top: 14px;
+  }
+  .replay {
+    margin-top: 20px;
+  }
+  .about .primary {
+    margin-top: 18px;
+    width: 100%;
+  }
+  .about h2 {
+    font-size: 24px;
+  }
+  .record th,
+  .record td {
+    padding: 12px 5px;
+  }
+  .record th {
+    font-size: 14px;
+  }
+  .record td {
+    font-size: 16px;
+  }
+  .record thead th,
+  .record small {
+    font-size: 12px;
+  }
+}

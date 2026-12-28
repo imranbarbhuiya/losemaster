@@ -1,8 +1,14 @@
 # Losemaster
 
-[Play Losemaster](https://losemaster.parbez.me/) · [Solve puzzles](https://losemaster.parbez.me/#puzzles) · [Analyze a position](https://losemaster.parbez.me/#analysis)
+[![Losemaster. Get checkmated to win. A winking ghost king flashes a victory sign.](web/public/losemaster.png)](https://losemaster.parbez.me/)
 
-A single-threaded UCI engine for **misère chess**, written in [Blood](https://blood-lang.org/). Both sides want to be checkmated. All normal chess moves, including castling, promotion and en passant, are legal. The king still has to escape check. Giving mate loses, receiving mate wins, and stalemate is a draw.
+**[Play Losemaster](https://losemaster.parbez.me/)** · [Solve 24 puzzles](https://losemaster.parbez.me/#puzzles) · [Analyze a position](https://losemaster.parbez.me/#analysis) · [Replay the win against Fairy-Stockfish](https://losemaster.parbez.me/#about)
+
+Losemaster is a **misère chess** engine written in [Blood](https://blood-lang.org/). It runs in your browser as WebAssembly or as a single-threaded UCI engine on your computer. Both sides want to be checkmated. All normal chess moves, including castling, promotion and en passant, are legal. The king still has to escape check. Giving mate loses, receiving mate wins, and stalemate is a draw.
+
+**Two queens and a quiet pawn move.** Against Fairy-Stockfish, Losemaster had two queens on the board and played **79.b3**. Black had exactly one legal reply on each of its final six turns. The last was **79...hxg2#**. White got checkmated and won. [Step through the game](https://losemaster.parbez.me/#about) or [read the match report](results/space.md).
+
+## How it plays
 
 The search assumes the opponent will refuse to give mate whenever they have a better option. A useful piece can be worth keeping if it lets you check, pin, or block escape squares. A passed pawn can become a queen that forces the opponent's last move.
 
@@ -12,7 +18,7 @@ The default evaluator keeps active pieces and looks for a blocked enemy pawn tha
 
 ## Playing strength
 
-Losemaster beat Fairy-Stockfish in a [512-game misère match](results/lock-fresh/) at **1,000 nodes per move**. It won 14, drew 497 and lost 1. The score was 51.27% with an approximate 95% interval of 50.46–52.08% and an exact paired p-value of 0.00171. The engines played both sides of 256 new openings. We [fixed the positions, build and test](https://github.com/imranbarbhuiya/losemaster/commit/93e774c) before the match.
+The earlier **Lock** build beat Fairy-Stockfish in a [512-game misère match](results/lock-fresh/) at **1,000 nodes per move**. It won 14, drew 497 and lost 1. The score was 51.27% with an approximate 95% interval of 50.46–52.08% and an exact paired p-value of 0.00171. The engines played both sides of 256 new openings. We [fixed the positions, build and test](https://github.com/imranbarbhuiya/losemaster/commit/93e774c) before the match.
 
 The result depends on the budget and openings. At [5,000 nodes per move](results/lock-fairy/) on the original 128 openings, Losemaster won 2, drew 254 and lost 0. At [five milliseconds per move](results/lock-time/) it won 1, drew 127 and lost 0. Neither result establishes a lead. In the [earlier starting-position games](results/losemaster.md#starting-position), Fairy-Stockfish beat Losemaster as White at 50,000 nodes per move. The [match report](results/losemaster.md) includes the hardware, replay commands, tactical games, statistical methods and unsuccessful experiments.
 
@@ -51,6 +57,8 @@ In [game 66.1](results/lock-bullet/games.pgn#L1694), Fairy-Stockfish had only on
 All three difficulty settings use Space. Easy searches up to 1,000 nodes per turn, Medium 10,000 and Hard 50,000. These are search budgets without a rating calibration. Hard is the starting-position setting described above. The analysis board can also use Classic (the default native search) or DeepSearch. It accepts FEN, lets you play either side and can start a game with the displayed position and history. Evaluation scores use each profile’s own scale, from the side to move. A positive score favors that side receiving mate.
 
 A separate worker runs [the engine](web/engine/bridge.blood) and keeps its search state between turns. The React interface uses chess.js to check moves, adjudicate draws and display notation. Puzzle play uses the [24 verified keys](tests/tactics.txt) and tests each finishing move against all legal replies. There is no remote chess service. See [the web build instructions](web/README.md) to run it locally.
+
+**Browser vs. native.** At 50,000 nodes per move the WebAssembly build matched **405 out of 405** native Losemaster decisions in the [two starting-position games](results/space-start/games.pgn). After building the browser engine, run `cd web && node check-games.mjs` to repeat the check. The script supplies the recorded opponent moves and fails on a different reply or an exceeded node budget. This checks that the browser reproduces the native search on these games.
 
 ## Build and play
 

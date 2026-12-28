@@ -1,7 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
 import { DEFAULT_POSITION } from 'chess.js'
-import { BookOpen, ChartNoAxesCombined, CodeXml, Moon, Puzzle, Sun, Swords } from 'lucide-react'
+import { BookOpen, ChartNoAxesCombined, CodeXml, Info, Moon, Puzzle, Sun, Swords } from 'lucide-react'
+import { About } from './about'
 import { PlayGame, type Match } from './play'
 import { Analysis, Puzzles } from './study'
 import { fromMoves } from './rules'
@@ -13,6 +14,7 @@ const nav = [
   { id: 'play', label: 'Play', icon: Swords },
   { id: 'puzzles', label: 'Puzzles', icon: Puzzle },
   { id: 'analysis', label: 'Analysis', icon: ChartNoAxesCombined },
+  { id: 'about', label: 'About', icon: Info },
 ]
 function current() {
   return nav.find((item) => '#' + item.id === location.hash)?.id ?? 'play'
@@ -36,6 +38,12 @@ function Site() {
   const [analysis, inspect] = useState<Line>({ fen: DEFAULT_POSITION, moves: [] })
   const [replace, confirm] = useState<Line>()
   useEffect(() => {
+    document.title =
+      tab === 'play'
+        ? 'Losemaster – Misère chess'
+        : nav.find((item) => item.id === tab)!.label + ' – Losemaster'
+  }, [tab])
+  useEffect(() => {
     const change = () => {
       setTab(current())
       window.scrollTo({ top: 0 })
@@ -53,6 +61,10 @@ function Site() {
   useEffect(() => {
     document.documentElement.dataset.mode = dark ? 'dark' : 'light'
   }, [dark])
+  function analyze(line: Line) {
+    inspect(line)
+    location.hash = 'analysis'
+  }
   function play(line: Line) {
     const player = fromMoves(line.fen, line.moves).turn()
     setMatch({ ...line, player, nodes: 50000 })
@@ -91,16 +103,11 @@ function Site() {
         </div>
       </header>
       {tab === 'play' ? (
-        <PlayGame
-          match={match}
-          setMatch={setMatch}
-          analyze={(line) => {
-            inspect(line)
-            location.hash = 'analysis'
-          }}
-        />
+        <PlayGame match={match} setMatch={setMatch} analyze={analyze} />
       ) : tab === 'puzzles' ? (
         <Puzzles />
+      ) : tab === 'about' ? (
+        <About analyze={analyze} />
       ) : (
         <Analysis start={analysis} play={(line) => (match ? confirm(line) : play(line))} />
       )}
