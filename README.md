@@ -14,6 +14,8 @@ Losemaster beat Fairy-Stockfish in a [512-game misère match](results/lock-fresh
 
 The result depends on the budget and openings. At [5,000 nodes per move](results/lock-fairy/) on the original 128 openings, Losemaster won 2, drew 254 and lost 0. At [five milliseconds per move](results/lock-time/) it won 1, drew 127 and lost 0. Neither result establishes a lead. In the [starting-position games](results/losemaster.md#starting-position), Fairy-Stockfish beat Losemaster as White at 50,000 nodes per move. The [match report](results/losemaster.md) includes the hardware, replay commands, tactical games, statistical methods and unsuccessful experiments.
 
+At **50,000 nodes per move**, the experimental `DeepSearch` option beat Fairy-Stockfish in a [64-game blocked-pawn endgame match](results/deep.md#endgames-at-50000-nodes). It won 15, drew 49 and lost none. From [ordinary openings](results/deep.md#starting-position-and-ordinary-openings-at-50000-nodes) it drew 53 and lost three in two samples. It drew both games from the initial board. The endgame result does not establish an overall advantage.
+
 In [game 66.1](results/lock-bullet/games.pgn#L1694), Fairy-Stockfish had only one legal move on each of its last 13 turns. Losemaster promoted a pawn, then sacrificed the new queen with **62.Qg6+** to force **62...hxg6#**. Run `python tools/verify.py results/lock-bullet --lines` to replay all five wins from that match.
 
 ## Build and play
@@ -49,6 +51,7 @@ To play from the initial position, use `position startpos`, then `go movetime 10
 - `go` accepts depth, nodes, movetime in milliseconds, clocks and increments, movestogo, infinite and stop. `go mate N` searches up to 2N plies without selective reductions or check extensions. Give it a time or node cap to bound the work. Missing the target within a cap proves nothing.
 - The match convention adjudicates the third occurrence and 100 reversible half-moves automatically, with checkmate taking priority. Timeouts and illegal moves forfeit. The engine also detects ordinary insufficient material.
 - `setoption name Hash value 16` sets the search table size in MiB. Use `setoption name Clear Hash` to empty it.
+- `setoption name DeepSearch value true` enables the experimental search tested at 50,000 nodes. Use `false` to restore the default. Changing the option clears the search table.
 - `setoption name EvalFile value models/first.rw` loads a trained network. Paths are relative to the engine's working directory. An invalid file yields an error and leaves the previous evaluator in place. Use `<empty>` to select the hand-built evaluator.
 - Diagnostic commands include `legal`, `perft 4`, `eval` and `audit3`. Perft ignores draw rules.
 
@@ -57,6 +60,8 @@ To play from the initial position, use `position startpos`, then `go movetime 10
 Blood implements bitboards, prefix-fill slider attacks, legal filtering, position history, iterative deepening, principal variation search, move ordering, a transposition table, time management and neural inference. A stored move can order a position seen via another history. Reusing its score requires matching the reversible history signature, halfmove clock, search mode and check extension budget.
 
 With at most 18 pieces, normal search tries up to two moves of forcing checks and king immobilizations first. It accepts a line only when every legal defense ends in selfmate. The main search uses late move reductions and follows captures and promotions up to seven extra plies at a quiet horizon. Static evaluation there assumes a side can preserve its position. That assumption can fail in zugzwang. Use `go mate N` to check a short finish without these heuristics.
+
+DeepSearch gives priority to pawn attacks, follows forced check evasions and estimates the space the opposing king can reach near a blocked pawn. With at least 8,000 requested nodes or a suitable time budget, it also looks for selfmates in three. In defense it excludes a move only if it proves that the opponent has a forcing line against every reply and another move is available. These probes count against the node budget. The optional neural weights are independent of this setting.
 
 The tactical suite includes 24 original selfmates in two. The checker independently confirms that each has exactly one winning first move and no shorter win. Run `.venv/bin/python tools/tactics.py --lines` to see the continuations against every defense. The tests and tournament driver use the independent Python chess library as referee.
 

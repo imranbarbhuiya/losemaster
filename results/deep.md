@@ -56,6 +56,14 @@ In the [Windows match](net-end/) against Fairy-Stockfish, Net scored **15 wins, 
 
 In [game 27.2](net-end/games.pgn#L799), Fairy-Stockfish had just one legal move on each of its final 41 turns. Losemaster promoted a pawn, brought a second queen into play and finished with **109...Qa7+ 110.Kc6 Bb5+ 111.axb5#**. Replay confirms the forced replies without assuming that the engine predicted all 41 in advance. In all 15 wins, every legal final reply gave mate.
 
+### Comparison with the default engine
+
+At 50,000 nodes on Apple M3, [Net vs Lock](net-deep/) scored 12 wins, 38 draws and 14 losses (48.44%, approximate 95% interval 45.23–51.64%, paired p = 0.625). Use `--nodes 50000 --endgames --seed 347 --skip 64 --pairs 32`. Both players won from opposite colors in several pairs. The result gives no basis to promote Net over Lock. Lock remains the default. Use `setoption name DeepSearch value true` to try Net in the same UCI executable.
+
+In the earlier [starting-board loss](lock-start-50000/games.pgn), Black had to promote on move 106. Both queen and rook allow **107.Qa6+ Ke4 108.Qe6+ Kd3 109.Qd1+** followed by a forced mating capture. At 50,000 nodes from that position the default engine chose a queen and Net chose a bishop. Independent enumeration with [winning_keys](../tools/tactics.py) found no three-move selfmate after either minor promotion. This only proves the short defense. The [regression test](../tests/test_search.py) checks the forcing line and the choice of a minor piece.
+
+We compared the integrated engine to each original build at 50,000 nodes in 25 positions per setting. The best move, reported score, depth and node count matched in all 50 comparisons. These checks covered the initial position, ten ordinary openings, nine endgames and five defensive positions from losses. The integrated version also checks the clock during proof search and preserves an unrefuted fallback if a timed search ends before the first completed iteration.
+
 ### Confirmation plan
 
 Before starting the confirmation, we reserved the last 24 positions in the shuffled set for a single color-reversed match between the integrated Net option and the pinned Apple Silicon Fairy-Stockfish. Use `--a build/losemaster --a-option DeepSearch=true --nodes 50000 --endgames --seed 347 --skip 96 --pairs 24` and the same opponent options as above. All 48 games count. The test requires a positive score difference and a two-sided paired p-value below 0.05. The holdout consists of different positions from the same sampling procedure. It can confirm performance on that type of endgame only.

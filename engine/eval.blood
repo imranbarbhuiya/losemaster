@@ -45,7 +45,7 @@ fn describe(p: Board, color: u64, ours: u64, theirs: u64) -> Features {
 
 // Keep the pieces needed to force replies. Mobility that can be taken
 // away by an enemy pawn counts for little.
-fn potential(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
+fn potential(p: Board, c: u64, ours: u64, theirs: u64, deep: bool) -> i32 {
     let own = p.side[c]
     let enemy = p.side[c ^ 1]
     let pawns = p.piece[PAWN] & own
@@ -74,6 +74,14 @@ fn potential(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
     value -= (danger & (knights | bishops | rooks | queens)).popcount().to_i32() * 38
     value -= (theirs & own & ~ours & ~k).popcount().to_i32() * 14
     value -= (theirs & queens).popcount().to_i32() * 26
+    if deep {
+        // A safe pawn advance can drive a developed piece back with tempo.
+        let advance = (if c == 0 { pawns << 8 } else { pawns >> 8 }) & free
+        let pushes = advance & (~theirs | ours) & ~danger
+        let targets = pawn_hits(pushes, c) & enemy & ~(p.piece[PAWN] | p.piece[KING])
+        value += targets.popcount().to_i32() * 21
+        value += (targets & p.piece[QUEEN]).popcount().to_i32() * 13
+    }
     let minor = knight(knights) | diagonal(bishops, free)
     let major = enemy & (p.piece[ROOK] | p.piece[QUEEN])
     value += (minor & major).popcount().to_i32() * 31
@@ -128,17 +136,17 @@ fn potential(p: Board, c: u64, ours: u64, theirs: u64) -> i32 {
         + (pawns & (255u64 << (48 - 40 * c))).popcount().to_i32() * 142
 }
 
-fn evaluate(p: Board, net: Network) -> i32 {
+fn evaluate(p: Board, net: Network, deep: bool) -> i32 {
     let us = control(p, p.turn)
     let them = control(p, p.turn ^ 1)
     if net.active {
         return inference(net, describe(p, p.turn, us, them), describe(p, p.turn ^ 1, them, us))
     }
     if (p.side[0] & ~p.piece[KING]) == 0 || (p.side[1] & ~p.piece[KING]) == 0 { return 0 }
-    let lead = potential(p, p.turn, us, them) - potential(p, p.turn ^ 1, them, us)
+    let lead = potential(p, p.turn, us, them, deep) - potential(p, p.turn ^ 1, them, us, deep)
     let score = lead + 13
-    if lead > 380 { score += cage(p, p.turn, us, them, lead) }
-    if lead < -380 { score -= cage(p, p.turn ^ 1, them, us, -lead) }
+    if lead > 380 { score += cage(p, p.turn, us, them, lead, deep) }
+    if lead < -380 { score -= cage(p, p.turn ^ 1, them, us, -lead, deep) }
     score
 }
 
@@ -154,7 +162,7 @@ fn distance(a: u64, b: u64) -> i32 {
 // Keep an enemy pawn that can be compelled to capture. With our king
 // behind the lock, the enemy king two files away can block three flights
 // and protect the checking pawn after it takes our sacrifice.
-fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32) -> i32 {
+fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32, deep: bool) -> i32 {
     let own = p.side[side]
     let other = p.side[side ^ 1]
     let us = own & p.piece[KING]
@@ -183,12 +191,32 @@ fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32) -> i32 {
         if (blocker & p.piece[PAWN]) == 0 { value -= 90 }
         if (home & BACK) != 0 { value += 70 }
         if (home & (own | other) & ~p.piece[KING]) != 0 { value -= 90 }
-        if edge { value += 110 }
+        if deep {
+            if edge { value += 185 }
+            // A distant king needs a route to the pawn, and a spare piece
+            // behind it. Occupying the destination with our pawn spoils it.
+            if (home & own & p.piece[PAWN]) != 0 { value -= 140 }
+            if (behind & own) != 0 || behind == 0 { value += 52 }
+        } else if edge { value += 110 }
         if near <= 2 { value += 60 - 20 * near }
         if near == 0 {
             value += 120 - 18 * flights - 22 * cost - 8 * exits
             if behind == 0 || (behind & own) != 0 { value += 75 }
-            if cost == 0 { value += 140 }
+            if deep {
+                // How much room can the defending king reach without us
+                // changing our coverage? Closing the corridor is progress
+                // even when a check fails to bring it closer on this ply.
+                let open = ~(other | ours)
+                let reachable = them
+                for i in 0u64..3 { reachable |= king(reachable) & open }
+                let outside = reachable & ~(guard | king(guard))
+                value += 150 - 6 * outside.popcount().to_i32()
+                value -= 36 * cost
+                if cost == 0 { value += 190 }
+                let missing = (king(us) & ~own & ~king(them)).popcount().to_i32()
+                value += 125 - 42 * missing
+                if missing == 0 { value += 125 }
+            } else if cost == 0 { value += 140 }
             if flights == 0 { value += 100 }
         }
         best = std.num.max(best, value)
@@ -213,13 +241,25 @@ fn cage(p: Board, side: u64, ours: u64, theirs: u64, lead: i32) -> i32 {
         if (front & us) != 0 { danger += 160 }
         if (front & (own | other)) != 0 { danger += 70 }
     }
+    if deep && (other & (p.piece[QUEEN] | p.piece[ROOK])) == 0 {
+        // Retain the checking pawn even if more material could be taken.
+        if (pawns & (FILE_A | FILE_H)) != 0 { danger += 165 }
+        if (fixed & (FILE_A | FILE_H)) != 0 { danger += 190 }
+        if fixed != 0 && (front & own) != 0 { danger += 80 }
+        if pawns == 0 { danger -= 200 }
+    }
     if flights == 0 { danger += 94 }
     if flights == 1 { danger += 28 }
     danger += 28 * (5 - exits)
     if (king(king(us)) & them) != 0 { danger += 95 }
     let bonus = (best * weight + danger * late) / 900
     // The third extra queen matters less than keeping a forced capture.
-    if lead > 1300 && other.popcount() <= 5 {
+    if deep {
+        if other.popcount() > 7 { return bonus / 3 }
+        if lead > 1600 && other.popcount() <= 5 {
+            return bonus - (lead - 1600) * 7 / 8
+        }
+    } else if lead > 1300 && other.popcount() <= 5 {
         return bonus - (lead - 1300) * 3 / 4
     }
     bonus

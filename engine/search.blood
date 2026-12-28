@@ -15,6 +15,8 @@ struct Entry {
 }
 
 struct Search {
+    deep: bool = false
+    refuted: Moves = Moves {}
     net: Network = Network {}
     table: Vec<Entry>
     line: [u64; 224] = [0u64; 224]
@@ -77,6 +79,11 @@ fn any_legal(p: Board) -> bool {
 }
 
 @inline
+fn attacks_piece(p: Board, m: u64) -> bool {
+    (pawn_hits(bit(dst(m)), p.turn) & p.side[p.turn ^ 1] & ~(p.piece[KING] | p.piece[PAWN])) != 0
+}
+
+@inline
 fn rank_move(s: Search, p: Board, m: u64, tt: u64, ply: u64) -> i32 {
     if m == tt { return 2000000 }
     if promotion(m) != 0 { return 900000 + promotion(m).to_i32() * 1000 }
@@ -130,7 +137,26 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
     if draw || ply >= MAX_PLY - 1 || (depth <= 0 && (!in_check || extensions == 0)) {
         if !any_legal(p) { return if in_check { WIN - ply.to_i32() } else { 0 } }
         if draw { return 0 }
-        let value = evaluate(p, s.net)
+        // Follow a compulsory check evasion instead of evaluating the
+        // position before the only legal reply. Keep exact mode uniform.
+        if s.deep && s.reduced && in_check && depth > -6 && ply < MAX_PLY - 1 {
+            let evasions = Moves {}
+            generate(p, mut evasions)
+            let only = 0u64
+            for i in 0..evasions.n {
+                let m = evasions.items[i]
+                if checked(play(p, m), p.turn) { continue }
+                if only != 0 { only = 0; break }
+                only = m
+            }
+            if only != 0 {
+                s.line[s.offset + ply] = hash
+                let prev = if p.half == 0 { 0u64 } else { past }
+                return -search(mut s, mut bus, play(p, only), depth - 1, ply + 1,
+                               -high, -low, 0, next_context(prev, hash))
+            }
+        }
+        let value = evaluate(p, s.net, s.deep)
         // At a quiet horizon a piece about to be recaptured is often
         // overvalued. Extend exchanges only in the selective search.
         if in_check || !s.reduced || depth <= -7 || ply >= MAX_PLY - 1 || value >= high {
@@ -192,7 +218,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
     }
     s.line[s.offset + ply] = hash
     if selective {
-        let base = evaluate(p, s.net)
+        let base = evaluate(p, s.net, s.deep)
         if depth <= 4 && base >= high + 88 * depth && any_legal(p) { return base }
         // Test a pass only in crowded positions with mobile pieces.
         // Never cross a pass when checking repetitions or reusing scores.
@@ -221,6 +247,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
             let m = moves.items[i]
             if m == hint { continue }
             if victim(m) == 0 {
+                if s.deep && mover(m) == PAWN && attacks_piece(p, m) { order[i] += 12500 }
                 if mover(m) == KING && (dst(m) + 2 == src(m) || src(m) + 2 == dst(m)) {
                     order[i] += 11000
                 }
@@ -255,9 +282,11 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         let m = moves.items[top]
         order[top] = order[i]
         moves.items[top] = moves.items[i]
+        if ply == 0 && refuted(s, m) { continue }
         let q = play(p, m)
         if checked(q, p.turn) { continue }
-        if selective && d <= 3 && tried > 0 && best > -6000
+        let thrust = s.deep && mover(m) == PAWN && attacks_piece(p, m)
+        if selective && !thrust && d <= 3 && tried > 0 && best > -6000
             && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) {
             if tried >= (3 + d * d).to_u64() { continue }
             if d <= 2 && best + d * 140 <= alpha && tried >= 3 { continue }
@@ -267,7 +296,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
             score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
         } else {
             let quiet = victim(m) == 0 && promotion(m) == 0
-            let reduce = s.reduced && tried >= 3 && d >= 3 && !in_check && quiet
+            let reduce = s.reduced && !thrust && tried >= 3 && d >= 3 && !in_check && quiet
                          && !checked(q, q.turn) && m != s.killers[ply] && alpha > -WIN + 500
             let cut = if reduce { if tried > 7 && d >= 4 { 2i32 } else { 1i32 } } else { 0i32 }
             score = -search(mut s, mut bus, q, d - 1 - cut, ply + 1, -alpha - 1, -alpha, left, next)
@@ -305,7 +334,7 @@ fn search(mut s: Search, mut bus: Input, p: Board, depth: i32, ply: u64, low: i3
         }
     }
     if tried == 0 { return if in_check { WIN - ply.to_i32() } else { 0 } }
-    let bound = if best >= high { 2u64 } else if best <= low { 3u64 } else { 1u64 }
+    let bound = if ply == 0 && s.refuted.n > 0 { 0u64 } else if best >= high { 2u64 } else if best <= low { 3u64 } else { 1u64 }
     s.table[idx] = Entry { hash, context: signature, best: pick, score: relative(best, ply.to_i32()), depth: d, bound }
     best
 }
@@ -365,18 +394,52 @@ fn think(mut s: Search, mut bus: Input, game: Game, limits: Limits, report: bool
     s.deadline = if limits.hard_ms > 0 { start + limits.hard_ms * 1000000 } else { 0u64 }
     s.choice = 0
     s.aborted = false
+    s.refuted.n = 0
     let past = prepare(mut s, game)
     let answer = Choice { best: first_legal(game.board) }
     if answer.best == 0 { return answer }
     if report && !limits.exact && limits.depth >= 4 && (game.board.side[0] | game.board.side[1]).popcount() <= 18 {
         let cap = if limits.nodes == 0 { 384u64 } else { std.num.min(384u64, limits.nodes / 2) }
         for turns in 1u64..=2 {
-            let m = forcing_key(mut s, game.board, turns, 0, cap)
+            let m = forcing_key(mut s, game.board, turns, 0, cap, false)
             if m != 0 {
                 let distance = 2 * turns.to_i32()
                 let win = Choice { best: m, score: WIN - distance, depth: distance }
                 info(win, (std.perf.now_ns() - start) / 1000000, s.nodes)?
                 return win
+            }
+        }
+    }
+    let probe = s.deep && report && !limits.exact && (limits.nodes >= 8000
+        || (limits.nodes == 0 && (limits.hard_ms == 0 || limits.hard_ms >= 40)))
+    if probe && limits.depth >= 6 {
+        let p = game.board
+        let side = p.side[p.turn]
+        let k = side & p.piece[KING]
+        if p.side[p.turn ^ 1].popcount() <= 5 && side.popcount() >= 4
+            && (king(k) & ~side & ~control(p, p.turn ^ 1)).popcount() <= 2 {
+            let cap = if limits.nodes == 0 { 3600u64 } else { std.num.min(6000u64, limits.nodes / 6) }
+            let m = forcing_key(mut s, p, 3, 0, cap, false)
+            if m != 0 {
+                let win = Choice { best: m, score: WIN - 6, depth: 6 }
+                info(win, (std.perf.now_ns() - start) / 1000000, s.nodes)?
+                return win
+            }
+        }
+    }
+    if probe && limits.depth >= 7 {
+        let budget = if limits.nodes == 0 { 4000u64 } else { std.num.min(8000u64, limits.nodes / 6) }
+        screen_replies(mut s, game.board, budget)
+        // If time runs out before depth one, keep an unrefuted fallback.
+        if refuted(s, answer.best) {
+            let moves = Moves {}
+            generate(game.board, mut moves)
+            for i in 0..moves.n {
+                let m = moves.items[i]
+                if !refuted(s, m) && !checked(play(game.board, m), game.board.turn) {
+                    answer.best = m
+                    break
+                }
             }
         }
     }

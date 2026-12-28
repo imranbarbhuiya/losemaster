@@ -3,8 +3,9 @@ namespace losemaster
 // On our plies try checks and positions that immobilize the opposing
 // king. Every legal defense must have a continuation. No finding here
 // is a bound on the normal search unless all branches reach mate.
-fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64) -> u64 {
+fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64, checks_only: bool) -> u64 {
     if s.nodes >= cap { return 0 }
+    if s.deadline != 0 && std.perf.now_ns() >= s.deadline { return 0 }
     s.nodes += 1
     let h = key(p)
     if p.half >= 100 || repeated(s, ply, p.half, h) || dead(p) { return 0 }
@@ -16,6 +17,7 @@ fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64) -> u64 {
         let m = moves.items[i]
         let q = play(p, m)
         if !checked(q, q.turn) {
+            if checks_only { continue }
             // Allow zugzwang even when the key is a quiet move.
             if (king(enemy_king) & ~q.side[q.turn] & ~control(q, p.turn)) != 0 { continue }
         }
@@ -35,7 +37,7 @@ fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64) -> u64 {
             s.nodes += 1
             if checked(r, r.turn) && !any_legal(r) {
                 success = true
-            } else if turns > 1 && forcing_key(mut s, r, turns - 1, ply + 2, cap) != 0 {
+            } else if turns > 1 && forcing_key(mut s, r, turns - 1, ply + 2, cap, checks_only) != 0 {
                 success = true
             } else {
                 success = false
@@ -45,4 +47,41 @@ fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64) -> u64 {
         if success { return m }
     }
     0
+}
+
+// A promotion can supply exactly the piece the opponent needs to force
+// us to give mate. A checking key is sufficient only if *all* our replies
+// lose. A failed or incomplete probe never rules out a move.
+fn screen_replies(mut s: Search, p: Board, budget: u64) {
+    let us = p.side[p.turn]
+    let them = p.side[p.turn ^ 1]
+    if us.popcount() > 8 || them.popcount() < 4 || them.popcount() < us.popcount() { return }
+    let k = them & p.piece[KING]
+    if (king(k) & ~them & ~control(p, p.turn)).popcount() > 2 { return }
+    let moves = Moves {}
+    generate(p, mut moves)
+    s.line[s.offset] = key(p)
+    let cap = s.nodes + budget
+    let alternatives = 0u64
+    for i in 0..moves.n {
+        let m = moves.items[i]
+        let q = play(p, m)
+        if checked(q, p.turn) { continue }
+        alternatives += 1
+        if s.nodes >= cap || (king(k) & ~them & ~control(q, p.turn)).popcount() > 1 { continue }
+        let stop = std.num.min(cap, s.nodes + 1100)
+        if forcing_key(mut s, q, 3, 1, stop, true) != 0 {
+            push(mut s.refuted, m)
+        }
+    }
+    // If all choices lose, let the regular search compare distances.
+    if alternatives == s.refuted.n { s.refuted.n = 0 }
+}
+
+@inline
+fn refuted(s: Search, m: u64) -> bool {
+    for i in 0..s.refuted.n {
+        if m == s.refuted.items[i] { return true }
+    }
+    false
 }

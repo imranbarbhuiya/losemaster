@@ -50,6 +50,7 @@ class Search(unittest.IsolatedAsyncioTestCase):
         self.send("uci")
         hello = await self.until("uciok")
         self.assertTrue(any(line.startswith("id name ") for line in hello))
+        self.hello = hello
         self.send("ucinewgame\nisready")
         await self.until("readyok")
 
@@ -180,6 +181,44 @@ class Search(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(list(board.legal_moves), [board.parse_san(forced)])
             board.push_san(forced)
         self.assertTrue(board.is_checkmate())
+
+    async def test_deep_underpromotion(self):
+        # In the original no-book loss, promoting to queen or rook gave
+        # White a forced selfmate in three. Both minor pieces defend it.
+        self.assertIn("option name DeepSearch type check default false", self.hello)
+        board = chess.Board("8/3R4/2Q5/5N2/p2N4/Pp1k3B/1P3p2/K1Q5 b - - 11 106")
+        self.assertEqual({m.uci() for m in board.legal_moves}, {"f2f1" + p for p in "qrbn"})
+        for promotion in "qr":
+            line = board.copy()
+            line.push_uci("f2f1" + promotion)
+            for key, forced in zip(("Qa6+", "Qe6+", "Qd1+"), ("Ke4", "Kd3", promotion.upper() + "xd1#")):
+                line.push_san(key)
+                self.assertEqual(list(line.legal_moves), [line.parse_san(forced)])
+                line.push_san(forced)
+            self.assertTrue(line.is_checkmate())
+        self.send("setoption name DeepSearch value true\nucinewgame\nsetoption name Hash value 8")
+        move, info = await self.go(board, "nodes 50000")
+        self.assertIn(move, ("f2f1b", "f2f1n"))
+        self.assertTrue(info)
+        for line in info:
+            fields = line.split()
+            self.assertLessEqual(int(fields[fields.index("nodes") + 1]), 50000)
+
+    async def test_deep_switch_and_exact_search(self):
+        board = chess.Board("8/8/4P3/P7/4Q2p/2B2P1P/7K/5kNR w - - 1 61")
+        async def evaluation():
+            self.send(f"position fen {board.fen()}\neval")
+            return (await self.until("eval"))[-1]
+        base = await evaluation()
+        self.send("setoption name DeepSearch value true")
+        self.assertNotEqual(await evaluation(), base)
+        key, deep = await self.go(board, "mate 2")
+        self.assertEqual(key, board.parse_san("Ne2+").uci())
+        self.assertIn("score mate 2 ", deep[-1])
+        _, shallow = await self.go(board, "mate 1")
+        self.assertNotIn("score mate ", shallow[-1])
+        self.send("setoption name DeepSearch value false")
+        self.assertEqual(await evaluation(), base)
 
     async def test_avoid_giving_mate(self):
         board = chess.Board("7k/8/5KQ1/8/8/8/8/8 w - - 0 1")

@@ -47,6 +47,7 @@ fn handshake() needs { std.sys.Stdio } fails { std.sys.IoError } {
     send("id author Losemaster")?
     send("option name Hash type spin default 16 min 1 max 256")?
     send("option name Clear Hash type button")?
+    send("option name DeepSearch type check default false")?
     send("option name EvalFile type string default <empty>")?
     send("uciok")?
 }
@@ -54,6 +55,7 @@ fn handshake() needs { std.sys.Stdio } fails { std.sys.IoError } {
 fn run() needs { std.sys.Stdio, std.os.Libc, WinPipe, std.sys.Fs } fails { std.sys.IoError } {
     let game = Game { board: parse_fen(START) ?? Board {} }
     let network = Network {}
+    let deep = false
     let state = new_search(16)
     let bus = Input {}
     while true {
@@ -82,6 +84,13 @@ fn run() needs { std.sys.Stdio, std.os.Libc, WinPipe, std.sys.Fs } fails { std.s
             state = new_search(state.table.len() / 32768)
         } else if t[0] == "setoption" && t.contains("Hash") {
             state = new_search(std.num.clamp(option(t, "value", 16), 1u64, 256u64))
+        } else if t[0] == "setoption" && t.len() == 5 && t[2] == "DeepSearch" {
+            if t[4] != "true" && t[4] != "false" {
+                send("info string invalid DeepSearch value")?
+                continue
+            }
+            deep = t[4] == "true"
+            state = new_search(state.table.len() / 32768)
         } else if t[0] == "setoption" && t.contains("EvalFile") && t.len() >= 5 {
             let path = std.text.join(t.slice(4, t.len()), " ")
             if path == "<empty>" { network = Network {} }
@@ -89,6 +98,7 @@ fn run() needs { std.sys.Stdio, std.os.Libc, WinPipe, std.sys.Fs } fails { std.s
             else { send("info string invalid network $path")?; continue }
             state = new_search(state.table.len() / 32768)
         } else if t[0] == "go" {
+            state.deep = deep
             state.net = network
             let limits = budget(t, game.board.turn)
             let result = think(mut state, mut bus, game, limits, true)?
@@ -96,7 +106,7 @@ fn run() needs { std.sys.Stdio, std.os.Libc, WinPipe, std.sys.Fs } fails { std.s
                 let _ = stop_requested(mut bus, true)
             }
             send("bestmove ${notation(result.best)}")?
-        } else if t[0] == "eval" { send("eval ${evaluate(game.board, network)}")? }
+        } else if t[0] == "eval" { send("eval ${evaluate(game.board, network, deep)}")? }
     }
 }
 
