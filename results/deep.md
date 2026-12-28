@@ -100,6 +100,10 @@ On Apple M3, [Map vs Lock](map-confirm/) at 5,000 nodes (`--fresh --seed 6120 --
 
 One example explains the limits of emergency defense. In [game 7.1 of Net’s Windows opening match](net-open/games.pgn#L160), White could choose Kf8 or Ke8 on move 159. From either square, Black had **159...Qh8+ 160.Ke7 Qd6+ 161.Qxd6#**. The decisive mistake came earlier.
 
+### Follow-up plan for Checks
+
+The generated opening in round 8 of the Windows trial left the black queen open to capture. Both engines played 5.Bxd8 as White. Checks won with White and held a draw with Black. This is evidence of conversion from an advantageous position. To check whether it carries over, we fixed a separate Apple M3 trial on 16 hand-written opening pairs with the same Checks build, the pinned Apple Silicon Fairy-Stockfish, `--nodes 50000 --seed 181 --pairs 16`, and no `--fresh` flag. We will report every game. This small test is exploratory. We also compare Checks against Lock on 64 hand-written pairs with 5,000 nodes and seed 1248, the same screen as the earlier candidates.
+
 ## Replaying engine decisions
 
 The [decision checker](../tools/replay.py) runs a local engine against the moves stored in one PGN round. It sends a new UCI search for every A move after the opening, keeps the engine’s search history, and exits with an error at the first different decision. B’s recorded moves are supplied directly. This checks reproducibility and does not count as another match.
