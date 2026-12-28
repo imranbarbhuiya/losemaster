@@ -14,7 +14,7 @@ import chess
 import chess.engine
 import chess.pgn
 
-from tools import match, verify
+from tools import match, replay, verify
 
 
 def position(line):
@@ -127,6 +127,33 @@ class Scoring(unittest.TestCase):
 
 
 class ScriptedPlay(unittest.IsolatedAsyncioTestCase):
+    async def test_replay_skips_book_and_rejects_a_different_move(self):
+        board = position("f3 e5 g4 Qh4#")
+        game = chess.pgn.Game.from_board(board)
+        game.headers.update(White="B", Black="A", OpeningPly="2",
+                            MisereResult="1-0", Reason="checkmate")
+        reply = chess.engine.PlayResult(chess.Move.from_uci("d8h4"), None)
+        engine = Mock(play=AsyncMock(return_value=reply))
+        self.assertEqual(await replay.replay(game, engine, 50000), (1, 0))
+        engine.play.assert_awaited_once()
+        self.assertEqual(engine.play.await_args.args[1].nodes, 50000)
+        engine.play.return_value = chess.engine.PlayResult(chess.Move.from_uci("d8e7"), None)
+        with self.assertRaisesRegex(ValueError, "expected d8h4"):
+            await replay.replay(game, engine, 50000)
+
+    async def test_replay_from_fen_and_reject_a_wrong_result(self):
+        board = chess.Board("8/8/4P3/P7/4Q2p/2B2PNP/5k1K/7R b - - 4 62")
+        start = board.ply()
+        move = board.push_san("hxg3#")
+        game = chess.pgn.Game.from_board(board)
+        game.headers.update(White="B", Black="A", OpeningPly=str(start),
+                            MisereResult="1-0", Reason="checkmate")
+        engine = Mock(play=AsyncMock(return_value=chess.engine.PlayResult(move, None)))
+        self.assertEqual(await replay.replay(game, engine, 50000), (1, 0))
+        game.headers["MisereResult"] = "0-1"
+        with self.assertRaisesRegex(ValueError, "incorrect final score"):
+            await replay.replay(game, engine, 50000)
+
     async def test_move_overhead_and_options(self):
         engine = Mock(configure=AsyncMock(), ping=AsyncMock(), quit=AsyncMock())
         engine.options = {

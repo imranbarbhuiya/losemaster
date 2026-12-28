@@ -92,6 +92,24 @@ The training set had 61,702 unique positions. We assigned whole opening lines to
 
 On Apple M3, [Map vs Lock](map-confirm/) at 5,000 nodes (`--fresh --seed 6120 --pairs 128`) scored 9 wins, 241 draws and 6 losses (50.59%, approximate 95% interval 49.03–52.14%, paired p = 0.6072). The [two starting-board games](map-start/) at 50,000 nodes against Fairy-Stockfish were a draw and a loss. The improvement on the prediction task did not establish better play.
 
+## Further 50,000-node trials
+
+[Checks](checks-start/experiment.patch) adds a middlegame bonus for up to three different unattacked squares from which a piece could give check. This estimate ignores pins. From the end of the opening through move 40 in [Net’s 24 games](net-lines/), with the material gap at most five pawns before the move, Fairy-Stockfish gave 48 noncapturing checks on unattacked squares and Net gave 12. That observation motivated the trial. It does not show whether the bonus helps. Checks [drew both games from the initial board](checks-start/) on Windows.
+
+[Relay](relay-start/experiment.patch) adds a deeper search for chains of checks with compulsory replies. It also searches more check evasions at the horizon. On Apple M3 it [drew both games from the initial board](relay-start/) and [drew 30 and lost two](relay-open/) from 16 generated openings (`--fresh --seed 1906 --skip 32 --pairs 16`). Its opening score was 46.88% (conservative 95% interval 12.92–80.83%, paired p = 0.5).
+
+One example explains the limits of emergency defense. In [game 7.1 of Net’s Windows opening match](net-open/games.pgn#L160), White could choose Kf8 or Ke8 on move 159. From either square, Black had **159...Qh8+ 160.Ke7 Qd6+ 161.Qxd6#**. The decisive mistake came earlier.
+
+## Replaying engine decisions
+
+The [decision checker](../tools/replay.py) runs a local engine against the moves stored in one PGN round. It sends a new UCI search for every A move after the opening, keeps the engine’s search history, and exits with an error at the first different decision. B’s recorded moves are supplied directly. This checks reproducibility and does not count as another match.
+
+```sh
+python tools/replay.py results/deep-confirm/games.pgn 17.1 --engine build/losemaster --option DeepSearch=true --nodes 50000
+```
+
+The integrated engine reproduced all 76 decisions in that game on Apple M3. To build the separate Checks trial from a Git clone containing the original Lock revision, run `make checks`. This rebuilds the historical source with just the archived Checks patch under `build/checks`. The resulting executable is `build/losemaster-checks`. The main source tree and default executable are unchanged.
+
 ## Reproduction
 
 On macOS we used an Apple M3, Blood 0.0.25 release mode with Apple Clang 21.0.0, Python 3.12.14 and chess 1.11.2. The Windows host has an Intel Core i7-12700F, Clang 19.1.5, Python 3.14.10 and chess 1.11.2. We generated Windows x64 IR with the same Blood compiler and used the [Windows link procedure](losemaster.md). Each game starts two new processes with a single search thread and 16 MiB of hash requested per engine. The opponent is the [pinned Fairy-Stockfish build](README.md#external-opponents) with the misère NNUE enabled.

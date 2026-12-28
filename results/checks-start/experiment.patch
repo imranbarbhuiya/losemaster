@@ -1,0 +1,288 @@
+--- a/engine/eval.blood
++++ b/engine/eval.blood
+@@ -74,11 +74,31 @@
+     value -= (danger & (knights | bishops | rooks | queens)).popcount().to_i32() * 38
+     value -= (theirs & own & ~ours & ~k).popcount().to_i32() * 14
+     value -= (theirs & queens).popcount().to_i32() * 26
++    // A safe pawn advance can drive a developed piece back with tempo.
++    let advance = (if c == 0 { pawns << 8 } else { pawns >> 8 }) & free
++    let pushes = advance & (~theirs | ours) & ~danger
++    let targets = pawn_hits(pushes, c) & enemy & ~(p.piece[PAWN] | p.piece[KING])
++    value += targets.popcount().to_i32() * 21
++    value += (targets & p.piece[QUEEN]).popcount().to_i32() * 13
+     let minor = knight(knights) | diagonal(bishops, free)
+     let major = enemy & (p.piece[ROOK] | p.piece[QUEEN])
+     value += (minor & major).popcount().to_i32() * 31
+     value += (minor & ~theirs & center).popcount().to_i32() * 4
+     value += (rooks & ours).popcount().to_i32() * 10
++    // A check from an unattacked square can force a tempo without
++    // offering a trade. Count distinct destinations, even if two pieces
++    // could give the same check. This estimate ignores pins.
++    if (own | enemy).popcount() >= 14 {
++        let target = enemy & p.piece[KING]
++        let orthogonal = straight(target, free)
++        let oblique = diagonal(target, free)
++        let checks = (orthogonal & straight(rooks, free))
++            | (oblique & diagonal(bishops, free))
++            | ((orthogonal | oblique) & (straight(queens, free) | diagonal(queens, free)))
++            | (knight(target) & knight(knights))
++        let count = (checks & free & ~theirs).popcount().to_i32()
++        value += 32 * std.num.min(3i32, count)
++    }
+     let shelter = king(k) & own & ~p.piece[QUEEN]
+     let pressure = (king(k) & theirs & ~ours).popcount().to_i32()
+     if major != 0 {
+@@ -183,12 +203,28 @@
+         if (blocker & p.piece[PAWN]) == 0 { value -= 90 }
+         if (home & BACK) != 0 { value += 70 }
+         if (home & (own | other) & ~p.piece[KING]) != 0 { value -= 90 }
+-        if edge { value += 110 }
++        if edge { value += 185 }
++        // A distant king needs a route to the pawn, and a spare piece
++        // behind it. Occupying the destination with our pawn spoils it.
++        if (home & own & p.piece[PAWN]) != 0 { value -= 140 }
++        if (behind & own) != 0 || behind == 0 { value += 52 }
+         if near <= 2 { value += 60 - 20 * near }
+         if near == 0 {
+             value += 120 - 18 * flights - 22 * cost - 8 * exits
+             if behind == 0 || (behind & own) != 0 { value += 75 }
+-            if cost == 0 { value += 140 }
++            // How much room can the defending king reach without us
++            // changing our coverage? Closing the corridor is progress
++            // even when a check fails to bring it closer on this ply.
++            let open = ~(other | ours)
++            let reachable = them
++            for i in 0u64..3 { reachable |= king(reachable) & open }
++            let outside = reachable & ~(guard | king(guard))
++            value += 150 - 6 * outside.popcount().to_i32()
++            value -= 36 * cost
++            if cost == 0 { value += 190 }
++            let missing = (king(us) & ~own & ~king(them)).popcount().to_i32()
++            value += 125 - 42 * missing
++            if missing == 0 { value += 125 }
+             if flights == 0 { value += 100 }
+         }
+         best = std.num.max(best, value)
+@@ -213,14 +249,22 @@
+         if (front & us) != 0 { danger += 160 }
+         if (front & (own | other)) != 0 { danger += 70 }
+     }
++    if (other & (p.piece[QUEEN] | p.piece[ROOK])) == 0 {
++        // Retain the checking pawn even if more material could be taken.
++        if (pawns & (FILE_A | FILE_H)) != 0 { danger += 165 }
++        if (fixed & (FILE_A | FILE_H)) != 0 { danger += 190 }
++        if fixed != 0 && (front & own) != 0 { danger += 80 }
++        if pawns == 0 { danger -= 200 }
++    }
+     if flights == 0 { danger += 94 }
+     if flights == 1 { danger += 28 }
+     danger += 28 * (5 - exits)
+     if (king(king(us)) & them) != 0 { danger += 95 }
+     let bonus = (best * weight + danger * late) / 900
+     // The third extra queen matters less than keeping a forced capture.
+-    if lead > 1300 && other.popcount() <= 5 {
+-        return bonus - (lead - 1300) * 3 / 4
++    if other.popcount() > 7 { return bonus / 3 }
++    if lead > 1600 && other.popcount() <= 5 {
++        return bonus - (lead - 1600) * 7 / 8
+     }
+     bonus
+ }
+--- a/engine/proof.blood
++++ b/engine/proof.blood
+@@ -3,7 +3,7 @@
+ // On our plies try checks and positions that immobilize the opposing
+ // king. Every legal defense must have a continuation. No finding here
+ // is a bound on the normal search unless all branches reach mate.
+-fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64) -> u64 {
++fn forcing_key(mut s: Search, p: Board, turns: u64, ply: u64, cap: u64, checks_only: bool) -> u64 {
+     if s.nodes >= cap { return 0 }
+     s.nodes += 1
+     let h = key(p)
+@@ -16,6 +16,7 @@
+         let m = moves.items[i]
+         let q = play(p, m)
+         if !checked(q, q.turn) {
++            if checks_only { continue }
+             // Allow zugzwang even when the key is a quiet move.
+             if (king(enemy_king) & ~q.side[q.turn] & ~control(q, p.turn)) != 0 { continue }
+         }
+@@ -35,7 +36,7 @@
+             s.nodes += 1
+             if checked(r, r.turn) && !any_legal(r) {
+                 success = true
+-            } else if turns > 1 && forcing_key(mut s, r, turns - 1, ply + 2, cap) != 0 {
++            } else if turns > 1 && forcing_key(mut s, r, turns - 1, ply + 2, cap, checks_only) != 0 {
+                 success = true
+             } else {
+                 success = false
+@@ -46,3 +47,32 @@
+     }
+     0
+ }
++
++// A promotion can supply exactly the piece the opponent needs to force
++// us to give mate. A checking key is sufficient only if *all* our replies
++// lose. A failed or incomplete probe never rules out a move.
++fn screen_replies(mut s: Search, p: Board, budget: u64) {
++    let us = p.side[p.turn]
++    let them = p.side[p.turn ^ 1]
++    if us.popcount() > 8 || them.popcount() < 4 || them.popcount() < us.popcount() { return }
++    let k = them & p.piece[KING]
++    if (king(k) & ~them & ~control(p, p.turn)).popcount() > 2 { return }
++    let moves = Moves {}
++    generate(p, mut moves)
++    s.line[s.offset] = key(p)
++    let cap = s.nodes + budget
++    let alternatives = 0u64
++    for i in 0..moves.n {
++        let m = moves.items[i]
++        let q = play(p, m)
++        if checked(q, p.turn) { continue }
++        alternatives += 1
++        if s.nodes >= cap || (king(k) & ~them & ~control(q, p.turn)).popcount() > 1 { continue }
++        let stop = std.num.min(cap, s.nodes + 1100)
++        if forcing_key(mut s, q, 3, 1, stop, true) != 0 {
++            push(mut s.refuted, m)
++        }
++    }
++    // If all choices lose, let the regular search compare distances.
++    if alternatives == s.refuted.n { s.refuted.n = 0 }
++}
+--- a/engine/search.blood
++++ b/engine/search.blood
+@@ -15,6 +15,7 @@
+ }
+
+ struct Search {
++    refuted: Moves = Moves {}
+     net: Network = Network {}
+     table: Vec<Entry>
+     line: [u64; 224] = [0u64; 224]
+@@ -77,6 +78,11 @@
+ }
+
+ @inline
++fn attacks_piece(p: Board, m: u64) -> bool {
++    (pawn_hits(bit(dst(m)), p.turn) & p.side[p.turn ^ 1] & ~(p.piece[KING] | p.piece[PAWN])) != 0
++}
++
++@inline
+ fn rank_move(s: Search, p: Board, m: u64, tt: u64, ply: u64) -> i32 {
+     if m == tt { return 2000000 }
+     if promotion(m) != 0 { return 900000 + promotion(m).to_i32() * 1000 }
+@@ -130,6 +136,25 @@
+     if draw || ply >= MAX_PLY - 1 || (depth <= 0 && (!in_check || extensions == 0)) {
+         if !any_legal(p) { return if in_check { WIN - ply.to_i32() } else { 0 } }
+         if draw { return 0 }
++        // Follow a compulsory check evasion instead of evaluating the
++        // position before the only legal reply. Keep exact mode uniform.
++        if s.reduced && in_check && depth > -6 && ply < MAX_PLY - 1 {
++            let evasions = Moves {}
++            generate(p, mut evasions)
++            let only = 0u64
++            for i in 0..evasions.n {
++                let m = evasions.items[i]
++                if checked(play(p, m), p.turn) { continue }
++                if only != 0 { only = 0; break }
++                only = m
++            }
++            if only != 0 {
++                s.line[s.offset + ply] = hash
++                let prev = if p.half == 0 { 0u64 } else { past }
++                return -search(mut s, mut bus, play(p, only), depth - 1, ply + 1,
++                               -high, -low, 0, next_context(prev, hash))
++            }
++        }
+         let value = evaluate(p, s.net)
+         // At a quiet horizon a piece about to be recaptured is often
+         // overvalued. Extend exchanges only in the selective search.
+@@ -221,6 +246,7 @@
+             let m = moves.items[i]
+             if m == hint { continue }
+             if victim(m) == 0 {
++                if mover(m) == PAWN && attacks_piece(p, m) { order[i] += 12500 }
+                 if mover(m) == KING && (dst(m) + 2 == src(m) || src(m) + 2 == dst(m)) {
+                     order[i] += 11000
+                 }
+@@ -255,9 +281,17 @@
+         let m = moves.items[top]
+         order[top] = order[i]
+         moves.items[top] = moves.items[i]
++        if ply == 0 && s.refuted.n != 0 {
++            let unsafe_move = false
++            for j in 0..s.refuted.n {
++                if m == s.refuted.items[j] { unsafe_move = true; break }
++            }
++            if unsafe_move { continue }
++        }
+         let q = play(p, m)
+         if checked(q, p.turn) { continue }
+-        if selective && d <= 3 && tried > 0 && best > -6000
++        let thrust = mover(m) == PAWN && attacks_piece(p, m)
++        if selective && !thrust && d <= 3 && tried > 0 && best > -6000
+             && victim(m) == 0 && promotion(m) == 0 && !checked(q, q.turn) {
+             if tried >= (3 + d * d).to_u64() { continue }
+             if d <= 2 && best + d * 140 <= alpha && tried >= 3 { continue }
+@@ -267,7 +301,7 @@
+             score = -search(mut s, mut bus, q, d - 1, ply + 1, -high, -alpha, left, next)
+         } else {
+             let quiet = victim(m) == 0 && promotion(m) == 0
+-            let reduce = s.reduced && tried >= 3 && d >= 3 && !in_check && quiet
++            let reduce = s.reduced && !thrust && tried >= 3 && d >= 3 && !in_check && quiet
+                          && !checked(q, q.turn) && m != s.killers[ply] && alpha > -WIN + 500
+             let cut = if reduce { if tried > 7 && d >= 4 { 2i32 } else { 1i32 } } else { 0i32 }
+             score = -search(mut s, mut bus, q, d - 1 - cut, ply + 1, -alpha - 1, -alpha, left, next)
+@@ -305,7 +339,7 @@
+         }
+     }
+     if tried == 0 { return if in_check { WIN - ply.to_i32() } else { 0 } }
+-    let bound = if best >= high { 2u64 } else if best <= low { 3u64 } else { 1u64 }
++    let bound = if ply == 0 && s.refuted.n > 0 { 0u64 } else if best >= high { 2u64 } else if best <= low { 3u64 } else { 1u64 }
+     s.table[idx] = Entry { hash, context: signature, best: pick, score: relative(best, ply.to_i32()), depth: d, bound }
+     best
+ }
+@@ -365,13 +399,14 @@
+     s.deadline = if limits.hard_ms > 0 { start + limits.hard_ms * 1000000 } else { 0u64 }
+     s.choice = 0
+     s.aborted = false
++    s.refuted.n = 0
+     let past = prepare(mut s, game)
+     let answer = Choice { best: first_legal(game.board) }
+     if answer.best == 0 { return answer }
+     if report && !limits.exact && limits.depth >= 4 && (game.board.side[0] | game.board.side[1]).popcount() <= 18 {
+         let cap = if limits.nodes == 0 { 384u64 } else { std.num.min(384u64, limits.nodes / 2) }
+         for turns in 1u64..=2 {
+-            let m = forcing_key(mut s, game.board, turns, 0, cap)
++            let m = forcing_key(mut s, game.board, turns, 0, cap, false)
+             if m != 0 {
+                 let distance = 2 * turns.to_i32()
+                 let win = Choice { best: m, score: WIN - distance, depth: distance }
+@@ -379,6 +414,27 @@
+                 return win
+             }
+         }
++    }
++    if report && !limits.exact && limits.depth >= 6 && (limits.nodes >= 8000
++        || (limits.nodes == 0 && (limits.hard_ms == 0 || limits.hard_ms >= 40))) {
++        let p = game.board
++        let side = p.side[p.turn]
++        let k = side & p.piece[KING]
++        if p.side[p.turn ^ 1].popcount() <= 5 && side.popcount() >= 4
++            && (king(k) & ~side & ~control(p, p.turn ^ 1)).popcount() <= 2 {
++            let cap = if limits.nodes == 0 { 3600u64 } else { std.num.min(6000u64, limits.nodes / 6) }
++            let m = forcing_key(mut s, p, 3, 0, cap, false)
++            if m != 0 {
++                let win = Choice { best: m, score: WIN - 6, depth: 6 }
++                info(win, (std.perf.now_ns() - start) / 1000000, s.nodes)?
++                return win
++            }
++        }
++    }
++    if report && !limits.exact && limits.depth >= 7 && (limits.nodes >= 8000
++        || (limits.nodes == 0 && (limits.hard_ms == 0 || limits.hard_ms >= 40))) {
++        let budget = if limits.nodes == 0 { 4000u64 } else { std.num.min(8000u64, limits.nodes / 6) }
++        screen_replies(mut s, game.board, budget)
+     }
+     let d = 1i32
+     while d <= limits.depth {
