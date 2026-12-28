@@ -101,6 +101,22 @@ class Scoring(unittest.TestCase):
         board.push_san("Ng8")
         self.assertEqual(match.outcome(board), (match.DRAW, match.DRAW, "repetition"))
 
+    def test_compare_the_same_opponent(self):
+        settings = dict(b="opponent", nodes=50000, pairs=6, seed=1, endgames=True)
+        a = (settings, [3, 3, 3, 4, 4, 4])
+        b = (settings, [2, 2, 2, 2, 2, 2])
+        comparison = verify.compare(a, b)
+        self.assertEqual(comparison["better_equal_worse"], [6, 0, 0])
+        self.assertEqual(comparison["score_difference"], 0.375)
+        self.assertEqual(comparison["paired_p_two_sided"], 2 / 64)
+        self.assertEqual(verify.compare(b, a)["score_difference"], -0.375)
+        self.assertEqual(verify.compare(b, b)["paired_p_two_sided"], 1)
+        for change in (dict(nodes=5000), dict(b="other"), dict(skip=1), dict(seed=2)):
+            with self.assertRaisesRegex(ValueError, "mismatched"):
+                verify.compare(a, (settings | change, b[1]))
+        with self.assertRaisesRegex(ValueError, "missing pairs"):
+            verify.compare(a, (settings, b[1][1:]))
+
     def test_paired_stats(self):
         stats = match.paired_stats([0, 2, 4] * 10)
         self.assertEqual(stats["score_a"], 0.5)

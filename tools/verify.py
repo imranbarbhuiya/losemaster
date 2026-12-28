@@ -9,9 +9,9 @@ import chess
 import chess.pgn
 
 if __package__:
-    from .match import starting_positions, outcome, paired_stats
+    from .match import starting_positions, outcome, paired_interval, paired_stats, sign_flip
 else:
-    from match import starting_positions, outcome, paired_stats
+    from match import starting_positions, outcome, paired_interval, paired_stats, sign_flip
 
 
 def forced_finish(board):
@@ -104,11 +104,42 @@ def audit(path, show_lines=False):
             raise ValueError(f"incorrect {key}")
     print(f"{2 * len(points)} games verified. Forced final replies: A {forced['A']}/{scores[2]}, "
           f"B {forced['B']}/{scores[0]}.")
+    return args, points
+
+
+def compare(candidate, baseline):
+    """Compare both A engines against the same B, grouping both colors by position."""
+    settings, current = candidate
+    reference, previous = baseline
+    # Match both the initial board and history. Different move orders can affect draws.
+    for key in ("b", "b_option", "nodes", "depth", "movetime", "clock", "timeout"):
+        if settings.get(key) != reference.get(key):
+            raise ValueError(f"mismatched {key}")
+    left = starting_positions(settings)
+    right = starting_positions(reference)
+    if len(current) != len(left) or len(previous) != len(right) or not current:
+        raise ValueError("missing pairs")
+    if len(left) != len(right) or any(a.root() != b.root() or a.move_stack != b.move_stack
+                                       for a, b in zip(left, right)):
+        raise ValueError("mismatched opening pairs or order")
+    delta = [a - b for a, b in zip(current, previous)]
+    diff, interval, method = paired_interval(delta, -1, 1)
+    return {
+        "better_equal_worse": [sum(d > 0 for d in delta), delta.count(0), sum(d < 0 for d in delta)],
+        "score_difference": diff,
+        "ci95": interval,
+        "interval_method": method,
+        "paired_p_two_sided": sign_flip(delta),
+    }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
     parser.add_argument("--lines", action="store_true", help="print finishes with only one legal reply per turn")
+    parser.add_argument("--compare", type=Path, metavar="BASELINE",
+                        help="compare with another match against B on the same opening pairs")
     args = parser.parse_args()
-    audit(args.path, args.lines)
+    result = audit(args.path, args.lines)
+    if args.compare:
+        print(json.dumps(compare(result, audit(args.compare)), indent=2))

@@ -19,6 +19,8 @@ python -m unittest tests.test_match
 
 The development endgame sample uses `--endgames --seed 347 --pairs 32`. The Fairy-Stockfish sample skips those 32 positions using `--endgames --seed 347 --skip 32 --pairs 32`. The opening samples use separate seeds. The [referee](../tools/match.py) plays until a rules-based result, and the [replay checker](../tools/verify.py) rejects illegal moves, premature endings and scoring errors. See the [paired test](README.md#match-protocol) and [pinned opponent binaries and NNUE](README.md#external-opponents) for details.
 
+To compare two builds against a common opponent, run `python tools/verify.py results/net-start --compare results/anchor-start` or substitute another pair of directories. The checker first audits each match. It then checks the opponent command, options, limits and ordered starting positions including move history. It subtracts the second build’s score from the first build’s score within each position pair before computing a confidence interval and a two-sided sign-flip test. A shared opponent command cannot establish the identity of the binaries on disk. Verify the checksums separately.
+
 ## Candidates
 
 Each patch is relative to the Lock engine at `a0ffb16`. Apply one patch to a clean copy of that engine, using the match tools from `03b51e5` or newer. All these experiments use the built-in evaluator. The name Net refers to a mating net, and does not indicate that the optional neural evaluator is enabled.

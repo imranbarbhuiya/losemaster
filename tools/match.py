@@ -129,8 +129,22 @@ def outcome(board):
     return None
 
 
-def paired_stats(points):
-    """Each observation is A's total in half-points for one pair (0 through 4)."""
+def sign_flip(differences):
+    """Exact two-sided p under independent sign flips of paired integer differences."""
+    ways = Counter({0: 1})
+    for value in differences:
+        nxt = Counter()
+        for total, count in ways.items():
+            nxt[total + value] += count
+            nxt[total - value] += count
+        ways = nxt
+    observed = abs(sum(differences))
+    extreme = sum(count for value, count in ways.items() if abs(value) >= observed)
+    return extreme / 2**len(differences)
+
+
+def paired_interval(points, lower, upper):
+    """Each pair contributes a score or a score difference in quarter points."""
     n = len(points)
     score = sum(points) / (4 * n)
     if n >= 30 and len(set(points)) > 1:
@@ -139,24 +153,19 @@ def paired_stats(points):
         method = "approximate paired t"
     else:
         # No t estimate for constant samples. Hoeffding uses only the score bounds.
-        delta = math.sqrt(math.log(40) / (2 * n))
+        delta = (upper - lower) * math.sqrt(math.log(40) / (2 * n))
         method = "Hoeffding"
+    return score, [max(lower, score - delta), min(upper, score + delta)], method
 
-    # Exact two-sided sign-flip test under exchangeability of A and B per pair.
-    ways = Counter({0: 1})
-    for value in points:
-        nxt = Counter()
-        for total, count in ways.items():
-            nxt[total + value - 2] += count
-            nxt[total - value + 2] += count
-        ways = nxt
-    observed = abs(sum(points) - 2 * n)
-    extreme = sum(count for value, count in ways.items() if abs(value) >= observed)
+
+def paired_stats(points):
+    """Each observation is A's total in half-points for one pair (0 through 4)."""
+    score, interval, method = paired_interval(points, 0, 1)
     return {
         "score_a": score,
-        "ci95": [max(0, score - delta), min(1, score + delta)],
+        "ci95": interval,
         "interval_method": method,
-        "paired_p_two_sided": extreme / 2**n,
+        "paired_p_two_sided": sign_flip([p - 2 for p in points]),
         "pair_counts_0_to_4": [points.count(i) for i in range(5)],
     }
 
